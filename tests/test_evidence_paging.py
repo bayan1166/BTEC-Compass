@@ -101,6 +101,40 @@ class EvidencePagingTests(unittest.TestCase):
         self.assertEqual(json.loads(app.session_state["downloaded_json"]), payload)
         self.assertEqual(app.session_state["payload"], payload)
 
+    def test_nested_scope_searches_all_pages_and_resets_page_on_scope_change(self):
+        payload = large_review(61)
+        for index, result in enumerate(payload, 1):
+            result["criterion_description"] = "needle" if index % 2 == 0 else "other"
+            result["evidence_excerpts"] = ["needle excerpt", "another needle"]
+        for language in ("English", "العربية"):
+            with self.subTest(language=language):
+                app = paging_app(language)
+                app.session_state["payload"] = deepcopy(payload)
+                app.run()
+                app.text_input[0].set_value("needle").run()
+                app.number_input[0].set_value(2).run()
+                self.assertEqual(len(app.expander), 5)
+                self.assertIn("USER-0052", app.expander[0].label)
+                app.checkbox[0].check().run()
+                self.assertFalse(app.exception)
+                self.assertEqual(app.number_input[0].value, 1)
+                self.assertEqual(len(app.expander), 25)
+                self.assertIn("USER-0001", app.expander[0].label)
+                app.number_input[0].set_value(3).run()
+                self.assertEqual(len(app.expander), 11)
+                self.assertIn("USER-0061", app.expander[-1].label)
+                overview = app.tabs[0].markdown[0].value
+                self.assertEqual(overview.count("<tr><td>"), 11)
+                self.assertIn("مقتطفات الأدلة" if language == "العربية"
+                              else "Evidence excerpts", overview)
+                self.assertEqual(json.loads(app.session_state["downloaded_json"]), payload)
+                app.checkbox[0].uncheck().run()
+                self.assertFalse(app.exception)
+                self.assertEqual(app.number_input[0].value, 1)
+                self.assertEqual(len(app.expander), 25)
+                self.assertIn("USER-0002", app.expander[0].label)
+                self.assertEqual(app.session_state["payload"], payload)
+
     def test_new_payload_resets_page_even_with_same_size(self):
         app = paging_app()
         app.number_input[0].set_value(3).run()

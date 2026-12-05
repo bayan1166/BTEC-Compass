@@ -216,14 +216,44 @@ def render_entries(title: str, values: list[str], empty: str, translate: bool) -
         literal(guidance(value) if translate else value)
 
 
-def matching_criteria(results: list[dict], query: str) -> list[tuple[int, dict]]:
+def search_field_labels() -> dict[str, str]:
+    return {
+        "criterion_id": text("Local ID", "المعرّف المحلي"),
+        "criterion_description": text("Description", "الوصف"),
+        "evidence_excerpts": text("Evidence excerpts", "مقتطفات الأدلة"),
+        "page_references": text("Page references", "مراجع الصفحات"),
+        "missing_requirements": text("Missing requirements", "المتطلبات الناقصة"),
+        "improvement_suggestions": text("Improvement suggestions", "اقتراحات التحسين"),
+    }
+
+
+def matching_fields(result: dict, query: str, include_review_notes: bool = False) -> list[str]:
+    """Return matching field names once each; search raw values, not translated labels."""
+    needle = query.strip().casefold()
+    if not needle:
+        return []
+    fields = ["criterion_id", "criterion_description"]
+    if include_review_notes:
+        fields += ["evidence_excerpts", "page_references",
+                   "missing_requirements", "improvement_suggestions"]
+    matches = []
+    for field in fields:
+        value = result[field]
+        entries = value if isinstance(value, list) else [value]
+        if any(needle in str(entry).casefold() for entry in entries):
+            matches.append(field)
+    return matches
+
+
+def matching_criteria(
+    results: list[dict], query: str, include_review_notes: bool = False,
+) -> list[tuple[int, dict]]:
     """Match literal substrings without changing source text, order or numbering."""
     needle = query.strip().casefold()
     return [
         (index, result)
         for index, result in enumerate(results, 1)
-        if needle in result["criterion_id"].casefold()
-        or needle in result["criterion_description"].casefold()
+        if not needle or matching_fields(result, query, include_review_notes)
     ]
 
 
@@ -235,8 +265,8 @@ def reset_criterion_search(key: str) -> None:
 def no_matching_criteria() -> None:
     empty_state(
         text("No matching criteria", "لا توجد معايير مطابقة"),
-        text("Try another description or local ID, or use Reset search to show all criteria.",
-             "جرّب وصفاً أو معرّفاً محلياً آخر، أو استخدم إعادة ضبط البحث لعرض جميع المعايير."),
+        text("Try another query, enable evidence and review-note search, or use Reset search to show all criteria.",
+             "جرّب عبارة أخرى، أو فعّل البحث في الأدلة وملاحظات المراجعة، أو استخدم إعادة ضبط البحث لعرض جميع المعايير."),
     )
 
 
@@ -247,11 +277,13 @@ def change_evidence_page(key: str, offset: int) -> None:
 
 def evidence_page(
     matches: list[tuple[int, dict]], query: str, payload_json: str, namespace: str,
+    include_review_notes: bool = False,
 ) -> tuple[list[tuple[int, dict]], int, int]:
     """Bound both tabs identically, retaining original indices and object references."""
     page_key = f"{namespace}_evidence_page"
     context_key = f"{page_key}_context"
-    context = (query.strip().casefold(), sha256(payload_json.encode("utf-8")).hexdigest())
+    context = (query.strip().casefold(), include_review_notes,
+               sha256(payload_json.encode("utf-8")).hexdigest())
     page_count = max(1, (len(matches) + EVIDENCE_PAGE_SIZE - 1) // EVIDENCE_PAGE_SIZE)
     if st.session_state.get(context_key) != context:
         st.session_state[context_key] = context
@@ -331,7 +363,20 @@ def render_results(results: list[dict], download_key: str) -> None:
         "تغطية الأدلة مخفية: لا يوجد تحليل حقيقي موصول. والتغطية لن تكون درجة بأي حال.",
     ))
     search_key = f"{download_key}_criterion_search"
+    include_review_notes = st.checkbox(
+        text("Also search evidence and review notes", "ابحث أيضاً في الأدلة وملاحظات المراجعة"),
+        value=False,
+        key=f"{search_key}_include_review_notes",
+        help=text(
+            "Includes evidence excerpts, page references, missing requirements and improvement suggestions. "
+            "Searches original supplied text, not translated display text.",
+            "يشمل مقتطفات الأدلة ومراجع الصفحات والمتطلبات الناقصة واقتراحات التحسين. "
+            "يبحث في النص الأصلي المُدخل، وليس في ترجمات العرض.",
+        ),
+    )
     query = st.text_input(
+        text("Search criteria, evidence and review notes", "ابحث في المعايير والأدلة وملاحظات المراجعة")
+        if include_review_notes else
         text("Search criteria by description or local ID", "ابحث في المعايير حسب الوصف أو المعرّف المحلي"),
         key=search_key,
         help=text(
@@ -348,8 +393,15 @@ def render_results(results: list[dict], download_key: str) -> None:
         args=(search_key,),
         disabled=not query,
     )
-    matches = matching_criteria(results, query)
-    visible_results, page, page_count = evidence_page(matches, query, payload_json, download_key)
+    matches = matching_criteria(results, query, include_review_notes)
+    visible_results, page, page_count = evidence_page(
+        matches, query, payload_json, download_key, include_review_notes,
+    )
+    field_labels = search_field_labels()
+    matched_label = text("Matched fields", "الحقول المطابقة")
+
+    def match_summary(result: dict) -> str:
+        return " · ".join(field_labels[field] for field in matching_fields(result, query, include_review_notes))
     navigation_count = text(
         f"Navigation only: {len(visible_results)} of {len(results)} criteria shown. "
         "Search matches are not evidence coverage or assessment results.",
@@ -372,10 +424,14 @@ def render_results(results: list[dict], download_key: str) -> None:
     with overview:
         headers = [text("Criterion", "المعيار"), text("Description", "الوصف"),
                    text("Supplied evidence status", "حالة الأدلة المُدخلة")]
+        if query.strip():
+            headers.append(matched_label)
         rows = "".join(
             '<tr><td><bdi class="compass-id" dir="ltr">' + escape(r["criterion_id"])
             + '</bdi></td><td dir="auto">' + escape(r["criterion_description"]) + "</td><td>"
-            + status_pill(r["evidence_status"]) + "</td></tr>"
+            + status_pill(r["evidence_status"]) + "</td>"
+            + (f'<td dir="auto">{escape(match_summary(r))}</td>' if query.strip() else "")
+            + "</tr>"
             for _, r in visible_results
         )
         if visible_results:
@@ -396,6 +452,8 @@ def render_results(results: list[dict], download_key: str) -> None:
             with st.expander(title, expanded=len(visible_results) == 1, icon=":material/rule:"):
                 _html(f'<div class="compass-detail-head"><bdi class="compass-id" dir="ltr">'
                       f'{escape(result["criterion_id"])}</bdi>{status_pill(result["evidence_status"])}</div>')
+                if query.strip():
+                    st.caption(f"{matched_label}: {match_summary(result)}")
                 literal(result["criterion_description"])
                 render_entries(text("Evidence excerpts", "مقتطفات الأدلة"), result["evidence_excerpts"],
                             text("No excerpts supplied. For mock reviews, the PDF has not been read.",
