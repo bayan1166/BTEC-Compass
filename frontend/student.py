@@ -81,6 +81,22 @@ def render() -> None:
             ))
             if descriptions:
                 st.caption(text(f"{len(descriptions)} criteria ready", f"{len(descriptions)} معايير جاهزة"))
+                st.download_button(
+                    text("Download entered criteria (.txt)", "تنزيل المعايير المُدخلة (.txt)"),
+                    data=raw_criteria.encode("utf-8"),
+                    file_name="btec-compass-criteria.txt",
+                    mime="text/plain; charset=utf-8",
+                    key="student_criteria_download",
+                    on_click="ignore",
+                    icon=":material/download:",
+                )
+                st.caption(text(
+                    "Optional: save a plain-text copy before resetting. The file keeps your original "
+                    "text and line order. Downloaded files remain on your device after Reset session; "
+                    "delete them from your device yourself if needed.",
+                    "اختياري: احفظ نسخة نصية قبل إعادة الضبط. يحتفظ الملف بالنص الأصلي وترتيب الأسطر. "
+                    "تبقى الملفات المُنزَّلة على جهازك بعد إعادة ضبط الجلسة؛ احذفها من جهازك بنفسك عند الحاجة.",
+                ))
                 with st.expander(text("Preview ordered checklist", "معاينة القائمة المرتبة")):
                     for index, description in enumerate(descriptions, 1):
                         st.code(f"USER-{index:03d}", language=None)
