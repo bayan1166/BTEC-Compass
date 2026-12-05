@@ -1,5 +1,6 @@
 """Shared presentation only; the seven-field review payload is never transformed."""
 from html import escape
+from hashlib import sha256
 import json
 
 import streamlit as st
@@ -7,6 +8,7 @@ import streamlit as st
 from shared.schemas import validate_results
 
 UNASSESSED = {"mock_only", "not_reviewed"}
+EVIDENCE_PAGE_SIZE = 25
 
 
 def text(english: str, arabic: str) -> str:
@@ -238,9 +240,59 @@ def no_matching_criteria() -> None:
     )
 
 
+def change_evidence_page(key: str, offset: int) -> None:
+    """Button callback runs before the shared page widget is instantiated."""
+    st.session_state[key] += offset
+
+
+def evidence_page(
+    matches: list[tuple[int, dict]], query: str, payload_json: str, namespace: str,
+) -> tuple[list[tuple[int, dict]], int, int]:
+    """Bound both tabs identically, retaining original indices and object references."""
+    page_key = f"{namespace}_evidence_page"
+    context_key = f"{page_key}_context"
+    context = (query.strip().casefold(), sha256(payload_json.encode("utf-8")).hexdigest())
+    page_count = max(1, (len(matches) + EVIDENCE_PAGE_SIZE - 1) // EVIDENCE_PAGE_SIZE)
+    if st.session_state.get(context_key) != context:
+        st.session_state[context_key] = context
+        st.session_state[page_key] = 1
+    st.session_state[page_key] = max(1, min(st.session_state.get(page_key, 1), page_count))
+    if page_count > 1:
+        previous, selector, following = st.columns([1, 2, 1])
+        with previous:
+            st.button(
+                text("Previous page", "الصفحة السابقة"),
+                key=f"{page_key}_previous",
+                disabled=st.session_state[page_key] == 1,
+                on_click=change_evidence_page, args=(page_key, -1),
+            )
+        with selector:
+            st.number_input(
+                text("Evidence map page", "صفحة خريطة الأدلة"),
+                min_value=1, max_value=page_count, step=1, key=page_key,
+                help=text(
+                    "Navigation only. Both tabs show the same page of up to 25 criteria. "
+                    "Search covers the entire review, not just this page.",
+                    "للتنقل فقط. تعرض علامتا التبويب الصفحة نفسها بحد أقصى 25 معياراً. "
+                    "يشمل البحث المراجعة كاملة وليس هذه الصفحة فقط.",
+                ),
+            )
+        with following:
+            st.button(
+                text("Next page", "الصفحة التالية"),
+                key=f"{page_key}_next",
+                disabled=st.session_state[page_key] == page_count,
+                on_click=change_evidence_page, args=(page_key, 1),
+            )
+    page = st.session_state[page_key]
+    start = (page - 1) * EVIDENCE_PAGE_SIZE
+    return matches[start:start + EVIDENCE_PAGE_SIZE], page, page_count
+
+
 def render_results(results: list[dict], download_key: str) -> None:
     if not valid_results(results):
         return
+    payload_json = json.dumps(results, ensure_ascii=False, indent=2)
     st.divider()
     st.subheader(text("Smart Evidence Map", "خريطة الأدلة الذكية"), icon=":material/account_tree:")
     mock_notice()
@@ -296,13 +348,23 @@ def render_results(results: list[dict], download_key: str) -> None:
         args=(search_key,),
         disabled=not query,
     )
-    visible_results = matching_criteria(results, query)
+    matches = matching_criteria(results, query)
+    visible_results, page, page_count = evidence_page(matches, query, payload_json, download_key)
     navigation_count = text(
         f"Navigation only: {len(visible_results)} of {len(results)} criteria shown. "
         "Search matches are not evidence coverage or assessment results.",
         f"للتنقل فقط: عرض {len(visible_results)} من {len(results)} من المعايير. "
         "مطابقات البحث ليست تغطية للأدلة أو نتائج تقييم.",
     )
+    if page_count > 1:
+        start = (page - 1) * EVIDENCE_PAGE_SIZE + 1
+        end = start + len(visible_results) - 1
+        navigation_count += text(
+            f" Page {page} of {page_count} · Match positions {start}–{end} of {len(matches)}. "
+            "Original criterion numbers are retained.",
+            f" الصفحة {page} من {page_count} · مواضع المطابقات {start}–{end} من {len(matches)}. "
+            "تبقى أرقام المعايير الأصلية كما هي.",
+        )
     _html(f'<p role="status" aria-live="polite" aria-atomic="true">{escape(navigation_count)}</p>')
     overview, details = st.tabs([
         text("Overview", "نظرة عامة"), text("Criterion details", "تفاصيل المعايير"),
@@ -355,15 +417,15 @@ def render_results(results: list[dict], download_key: str) -> None:
                                  "لا توجد اقتراحات مُدخلة. راجع موجز المعلم يدوياً."))
     st.download_button(
         text("Download mock JSON", "تنزيل JSON التجريبي"),
-        json.dumps(results, ensure_ascii=False, indent=2),
+        payload_json,
         file_name="btec-compass-mock-results.json",
         mime="application/json",
         key=download_key,
         icon=":material/download:",
     )
     st.caption(text(
-        "Downloads contain all criteria in the original seven-field payload, regardless of search. "
+        "Downloads contain all criteria in the original seven-field payload, regardless of search or page. "
         "Display translations do not change the JSON.",
-        "يتضمن التنزيل جميع المعايير بالبيانات الأصلية ذات الحقول السبعة بغض النظر عن البحث. "
+        "يتضمن التنزيل جميع المعايير بالبيانات الأصلية ذات الحقول السبعة بغض النظر عن البحث أو الصفحة. "
         "ترجمات العرض لا تغيّر JSON.",
     ))
