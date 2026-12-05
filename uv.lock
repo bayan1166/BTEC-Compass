@@ -1034,6 +1034,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "google-genai" },
+    { name = "httpx" },
     { name = "pymupdf" },
     { name = "streamlit" },
 ]
@@ -1041,6 +1042,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "google-genai", specifier = ">=1.75,<2" },
+    { name = "httpx", specifier = ">=0.28.1,<1" },
     { name = "pymupdf", specifier = ">=1.24,<2" },
     { name = "streamlit", specifier = ">=1.68,<2" },
 ]
