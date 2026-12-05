@@ -1,13 +1,128 @@
-"""Shared bilingual components. No backend logic belongs here."""
+"""Shared presentation only; the seven-field review payload is never transformed."""
+from html import escape
 import json
 
 import streamlit as st
 
 from shared.schemas import validate_results
 
+UNASSESSED = {"mock_only", "not_reviewed"}
+
 
 def text(english: str, arabic: str) -> str:
     return arabic if st.session_state.get("language") == "العربية" else english
+
+
+def _html(markup: str) -> None:
+    st.markdown(markup, unsafe_allow_html=True)
+
+
+def logo_svg(size: int = 56, title: str = "BTEC Compass") -> str:
+    return (
+        f'<svg class="compass-logo" width="{size}" height="{size}" viewBox="0 0 64 64" role="img" '
+        f'aria-label="{escape(title)}" xmlns="http://www.w3.org/2000/svg"><title>{escape(title)}</title>'
+        '<circle cx="32" cy="32" r="29" fill="#0F172A" stroke="#0D9488" stroke-width="3"/>'
+        '<circle cx="32" cy="32" r="21" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="2 4"/>'
+        '<path d="M32 6v6M32 52v6M6 32h6M52 32h6" stroke="#5EEAD4" stroke-width="2.5" stroke-linecap="round"/>'
+        '<path d="M32 14 39 32H25Z" fill="#2DD4BF"/><path d="M32 50 25 32h14Z" fill="#F8FAFC"/>'
+        '<circle cx="32" cy="32" r="3.5" fill="#0F172A" stroke="#F8FAFC" stroke-width="1.5"/></svg>'
+    )
+
+
+def page_header(eyebrow: str, title: str, description: str, icon: str) -> None:
+    _html(
+        '<header class="compass-pagehead">' + logo_svg(44)
+        + f'<div><p class="compass-kicker">{escape(eyebrow)}</p>'
+        f'<h1 class="compass-pagetitle">{escape(title)}</h1>'
+        f'<p class="compass-pagelead">{escape(description)}</p></div></header>'
+    )
+
+
+def stepper(states: list[tuple[str, str]]) -> None:
+    """states: (label, 'done'|'current'|'todo')."""
+    words = {"done": text("Complete", "مكتمل"), "current": text("Current", "الحالي"),
+             "todo": text("Pending", "قيد الانتظار")}
+    items = "".join(
+        f'<li class="compass-step is-{state}" {"aria-current=step" if state == "current" else ""}>'
+        f'<span class="compass-step-num" aria-hidden="true">{"&#10003;" if state == "done" else i}</span>'
+        f'<span><strong>{escape(label)}</strong><small>{escape(words[state])}</small></span></li>'
+        for i, (label, state) in enumerate(states, 1)
+    )
+    _html(f'<nav aria-label="{escape(text("Progress", "التقدم"))}"><ol class="compass-stepper">{items}</ol></nav>')
+
+
+def readiness(label: str, ok: bool, detail: str) -> None:
+    cls = "ok" if ok else "wait"
+    mark = "&#10003;" if ok else "&#9675;"
+    _html(f'<div class="compass-ready is-{cls}"><span aria-hidden="true">{mark}</span>'
+          f'<div><strong>{escape(label)}</strong><p>{escape(detail)}</p></div></div>')
+
+
+def empty_state(title: str, body: str) -> None:
+    _html(f'<div class="compass-empty" role="status">{logo_svg(40, "")}'
+          f'<strong>{escape(title)}</strong><p>{escape(body)}</p></div>')
+
+
+def summary_card(label: str, value: str, detail: str) -> None:
+    tonal_summary_card(label, value, detail, "neutral")
+
+
+def tonal_summary_card(label: str, value: str, detail: str, tone: str) -> None:
+    _html(
+        f'<section class="compass-summary tone-{tone}"><div class="compass-summary-label">{escape(label)}</div>'
+        f'<strong>{escape(str(value))}</strong><p>{escape(detail)}</p></section>'
+    )
+
+
+def literal(value: str) -> None:
+    """Display untrusted source text verbatim, including Markdown and mixed scripts."""
+    _html(f'<div class="compass-copy" dir="auto">{escape(value)}</div>')
+
+
+def clear_review() -> None:
+    """Widget callback: invalidate before any screen can read the old review."""
+    st.session_state.pop("review_results", None)
+    st.session_state.pop("review_input", None)
+
+
+def retain_inputs() -> None:
+    """Keep session widgets alive while their Student screen is not rendered."""
+    for key in ("assignment_pdf", "criteria_input"):
+        if key in st.session_state:
+            st.session_state[key] = st.session_state[key]
+
+
+def valid_results(results: list[dict]) -> bool:
+    try:
+        validate_results(results)
+    except (ValueError, TypeError, KeyError):
+        st.error(text(
+            "This review has an invalid format and cannot be displayed or downloaded. "
+            "Generate a new review in Student. For a fixture, restore data/mock_results.json and retry.",
+            "تنسيق هذه المراجعة غير صالح ولا يمكن عرضه أو تنزيله. "
+            "أنشئ مراجعة جديدة في واجهة الطالب. للنموذج، استعد ملف data/mock_results.json وأعد المحاولة.",
+        ), icon=":material/error:")
+        return False
+    return True
+
+
+def status_label(status: str) -> str:
+    return {
+        "mock_only": text("Mock only · not assessed", "تجريبي فقط · لم يُقيَّم"),
+        "not_reviewed": text("Not reviewed", "لم يُراجع"),
+        "evidence_found": text("Evidence found", "وُجدت أدلة"),
+        "partial": text("Partial evidence", "أدلة جزئية"),
+        "missing": text("Evidence missing", "أدلة مفقودة"),
+    }[status]
+
+
+STATUS_TONE = {"evidence_found": "found", "partial": "partial", "missing": "missing",
+               "mock_only": "neutral", "not_reviewed": "neutral"}
+
+
+def status_pill(status: str) -> str:
+    return (f'<span class="compass-pill tone-{STATUS_TONE[status]}">'
+            f'<span class="dot" aria-hidden="true"></span>{escape(status_label(status))}</span>')
 
 
 def mock_notice() -> None:
@@ -16,32 +131,125 @@ def mock_notice() -> None:
         "demonstrate the interface only. They are not evidence findings or grades.",
         "نتائج تجريبية — لم يُقرأ نص ملف PDF ولم يُقيَّم. هذه بيانات توضيحية "
         "للواجهة فقط، وليست نتائج فحص للأدلة أو درجات.",
-    ))
+    ), icon=":material/science:")
+
+
+def guidance(value: str) -> str:
+    """Translate only known fixture sentences, never arbitrary source content."""
+    translations = {
+        "Missing requirements have not been determined; the assignment has not been reviewed.":
+            "لم تُحدَّد المتطلبات الناقصة؛ لم يُراجع الواجب.",
+        "Manually review the supplied criterion and link it to relevant evidence from your own work.":
+            "راجع المعيار المُدخل يدوياً واربطه بأدلة ذات صلة من عملك.",
+    }
+    return text(value, translations.get(value, value))
+
+
+def render_list(title: str, values: list[str], empty: str) -> None:
+    render_entries(title, values, empty, translate=True)
+
+
+def render_entries(title: str, values: list[str], empty: str, translate: bool) -> None:
+    st.markdown(f"##### {title}")
+    if not values:
+        st.caption(empty)
+    for value in values:
+        literal(guidance(value) if translate else value)
 
 
 def render_results(results: list[dict], download_key: str) -> None:
-    validate_results(results)
+    if not valid_results(results):
+        return
+    st.divider()
+    st.subheader(text("Smart Evidence Map", "خريطة الأدلة الذكية"), icon=":material/account_tree:")
     mock_notice()
+    counts: dict[str, int] = {}
     for result in results:
-        with st.expander(
-            f"{result['criterion_id']} · {result['criterion_description']}",
-            expanded=True,
-        ):
-            st.caption(text("Evidence status: Mock only", "حالة الأدلة: تجريبية فقط"))
-            st.markdown(f"**{text('Evidence excerpts', 'مقتطفات الأدلة')}**")
-            st.write(text("None — PDF not analyzed.", "لا توجد — لم يُحلَّل الملف."))
-            st.markdown(f"**{text('Page references', 'مراجع الصفحات')}**")
-            st.write(text("None — no pages reviewed.", "لا توجد — لم تُراجع الصفحات."))
-            st.markdown(f"**{text('Missing requirements', 'المتطلبات الناقصة')}**")
-            st.write(text(result["missing_requirements"][0],
-                          "لم تُحدَّد المتطلبات الناقصة؛ لم يُراجع الواجب."))
-            st.markdown(f"**{text('Improvement suggestions', 'اقتراحات التحسين')}**")
-            st.write(text(result["improvement_suggestions"][0],
-                          "راجع المعيار الذي أدخلته يدوياً واربطه بأدلة ذات صلة من عملك."))
+        counts[result["evidence_status"]] = counts.get(result["evidence_status"], 0) + 1
+    unable = sum(counts.get(s, 0) for s in UNASSESSED)
+    hidden = unable > 0
+    na = text("Not assessed", "لم يُقيَّم")
+    na_detail = text("No review has been performed", "لم تُجرَ أي مراجعة")
+
+    def assessed(key: str) -> str:
+        return "—" if hidden else str(counts.get(key, 0))
+
+    cards = [
+        (text("Total criteria", "إجمالي المعايير"), str(len(results)),
+         text("In supplied order", "حسب ترتيب الإدخال"), "navy"),
+        (text("Evidence found", "وُجدت أدلة"), assessed("evidence_found"),
+         na_detail if hidden else text("Reported by payload", "وفق بيانات المراجعة"), "found"),
+        (text("Partial evidence", "أدلة جزئية"), assessed("partial"),
+         na_detail if hidden else text("Reported by payload", "وفق بيانات المراجعة"), "partial"),
+        (text("Missing evidence", "أدلة مفقودة"), assessed("missing"),
+         na_detail if hidden else text("Reported by payload", "وفق بيانات المراجعة"), "missing"),
+        (text("Unable to assess", "تعذّر التقييم"), str(unable),
+         text("Mock only or not reviewed", "تجريبي أو لم يُراجع"), "neutral"),
+    ]
+    cols = st.columns(5, gap="small")
+    for col, (label, value, detail, tone) in zip(cols, cards):
+        with col:
+            tonal_summary_card(label, value, detail, tone)
+    if hidden:
+        st.caption(text(f"“—” means {na.lower()}: placeholders are never counted as findings.",
+                        f"«—» تعني {na}: لا تُحسب البيانات التجريبية كنتائج."))
+    st.caption(text(
+        "Evidence coverage is hidden: no real analysis is connected. Coverage would never be a grade.",
+        "تغطية الأدلة مخفية: لا يوجد تحليل حقيقي موصول. والتغطية لن تكون درجة بأي حال.",
+    ))
+    overview, details = st.tabs([
+        text("Overview", "نظرة عامة"), text("Criterion details", "تفاصيل المعايير"),
+    ])
+    with overview:
+        headers = [text("Criterion", "المعيار"), text("Description", "الوصف"),
+                   text("Supplied evidence status", "حالة الأدلة المُدخلة")]
+        rows = "".join(
+            '<tr><td><bdi class="compass-id" dir="ltr">' + escape(r["criterion_id"])
+            + '</bdi></td><td dir="auto">' + escape(r["criterion_description"]) + "</td><td>"
+            + status_pill(r["evidence_status"]) + "</td></tr>"
+            for r in results
+        )
+        _html('<div class="compass-table-scroll" tabindex="0" role="region" aria-label="'
+              + escape(text("Criteria overview", "نظرة عامة على المعايير")) + '"><table class="compass-table">'
+              "<thead><tr>" + "".join(f'<th scope="col">{escape(h)}</th>' for h in headers)
+              + "</tr></thead><tbody>" + rows + "</tbody></table></div>")
+    with details:
+        st.caption(text("Expand a criterion to inspect every supplied entry.",
+                        "وسّع معياراً لاستعراض جميع البنود المُدخلة."))
+        for index, result in enumerate(results, 1):
+            # Isolate local IDs from the surrounding Arabic expander label.
+            title = text(f"Criterion {index}", f"المعيار {index}") + " · \u2066" + result["criterion_id"] + "\u2069"
+            with st.expander(title, expanded=len(results) == 1, icon=":material/rule:"):
+                _html(f'<div class="compass-detail-head"><bdi class="compass-id" dir="ltr">'
+                      f'{escape(result["criterion_id"])}</bdi>{status_pill(result["evidence_status"])}</div>')
+                literal(result["criterion_description"])
+                render_entries(text("Evidence excerpts", "مقتطفات الأدلة"), result["evidence_excerpts"],
+                            text("No excerpts supplied. For mock reviews, the PDF has not been read.",
+                                 "لا توجد مقتطفات مُدخلة. في المراجعة التجريبية لم يُقرأ ملف PDF."),
+                            translate=False)
+                st.markdown("##### " + text("Page references", "مراجع الصفحات"))
+                if result["page_references"]:
+                    st.code(", ".join(str(p) for p in result["page_references"]), language=None)
+                else:
+                    st.caption(text("No page references supplied; no pages assessed in mock mode.",
+                                    "لا توجد مراجع صفحات؛ لم تُقيَّم أي صفحات في الوضع التجريبي."))
+                render_list(text("Missing requirements", "المتطلبات الناقصة"),
+                            result["missing_requirements"],
+                            text("None supplied. This does not establish that requirements are met.",
+                                 "لا توجد بنود مُدخلة. هذا لا يعني استيفاء المتطلبات."))
+                render_list(text("Improvement suggestions", "اقتراحات التحسين"),
+                            result["improvement_suggestions"],
+                            text("No suggestions supplied. Review your teacher's brief manually.",
+                                 "لا توجد اقتراحات مُدخلة. راجع موجز المعلم يدوياً."))
     st.download_button(
         text("Download mock JSON", "تنزيل JSON التجريبي"),
         json.dumps(results, ensure_ascii=False, indent=2),
         file_name="btec-compass-mock-results.json",
         mime="application/json",
         key=download_key,
+        icon=":material/download:",
     )
+    st.caption(text(
+        "Downloads contain the original seven-field payload. Display translations do not change the JSON.",
+        "يتضمن التنزيل البيانات الأصلية ذات الحقول السبعة. ترجمات العرض لا تغيّر JSON.",
+    ))
