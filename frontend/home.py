@@ -26,11 +26,11 @@ def render() -> None:
     title = escape(text("Know your progress before you submit.", "اعرف مستوى تقدمك قبل التسليم."))
     lead = escape(text(
         "BTEC Compass is a bilingual workspace where students organise the criteria their "
-        "teacher supplied, and teachers inspect a clearly labelled mock review of the same format.",
+        "teacher supplied, and teachers inspect offline mock or consented Gemini evidence reviews.",
         "BTEC Compass مساحة عمل ثنائية اللغة ينظم فيها الطلاب المعايير التي زودهم بها المعلم، "
-        "ويستعرض فيها المعلمون مراجعة تجريبية واضحة التسمية بالتنسيق نفسه.",
+        "ويستعرض فيها المعلمون مراجعات تجريبية دون اتصال أو مراجعات أدلة عبر Gemini بموافقة.",
     ))
-    mock = escape(text("Mock mode only", "وضع تجريبي فقط"))
+    mock = escape(text("Offline mock + optional Gemini review", "تجربة دون اتصال + مراجعة Gemini اختيارية"))
     go = escape(text("Open Student or Teacher from the sidebar navigation",
                      "افتح «الطالب» أو «المعلم» من قائمة التنقل الجانبية"))
     _html(
@@ -60,16 +60,16 @@ def render() -> None:
         st.markdown(f"#### :material/explore: {text('Our approach', 'الحل المقترح')}")
         st.markdown(text(
             "One ordered checklist built from criteria your teacher supplied, and one shared "
-            "evidence format both students and teachers read. Today it is a labelled mock.",
+            "evidence format both students and teachers read. Choose offline mock or consented AI review.",
             "قائمة تحقق مرتبة من المعايير التي زودك بها المعلم، وتنسيق أدلة موحد يقرؤه "
-            "الطالب والمعلم. حالياً هي نسخة تجريبية واضحة التسمية.",
+            "الطالب والمعلم. اختر التجربة دون اتصال أو مراجعة الذكاء الاصطناعي بموافقة.",
         ))
 
     st.markdown(f"### {text('How it works', 'كيف يعمل')}")
     flow = [
         ("01", text("Upload", "الرفع"), text("Select your assignment PDF.", "اختر ملف PDF للواجب.")),
         ("02", text("Criteria", "المعايير"), text("Paste your teacher's criteria.", "ألصق معايير معلمك.")),
-        ("03", text("Analyze", "التحليل"), text("Generate a labelled mock review.", "أنشئ مراجعة تجريبية.")),
+        ("03", text("Analyze", "التحليل"), text("Choose mock or consented Gemini review.", "اختر تجربة أو مراجعة Gemini بموافقة.")),
         ("04", text("Review", "المراجعة"), text("Read the evidence map and export JSON.", "اقرأ خريطة الأدلة وصدّر JSON.")),
     ]
     _html('<ol class="compass-flow">' + "".join(
@@ -83,13 +83,13 @@ def render() -> None:
               text("Prepare a checklist from criteria your teacher gave you.",
                    "جهّز قائمة تحقق من المعايير التي زودك بها المعلم."),
               [text("Select your PDF and enter the supplied criteria.", "اختر ملف PDF وأدخل المعايير المقدمة."),
-               text("Generate a labelled mock review to explore the flow.", "أنشئ مراجعة تجريبية لاستكشاف سير العمل.")])
+                text("Choose offline mock or explicitly consent to Gemini.", "اختر التجربة دون اتصال أو وافق صراحةً على Gemini.")])
         st.caption(text("Sidebar → Navigation → Student", "الشريط الجانبي ← التنقل ← الطالب"))
     with right:
         _card("co_present", text("Teacher workspace", "مساحة المعلم"),
-              text("Inspect the mock review produced in this browser session.",
-                   "استعرض المراجعة التجريبية الناتجة في جلسة المتصفح الحالية."),
-              [text("Open this session's mock review or load the developer fixture.", "افتح مراجعة الجلسة أو حمّل نموذج المطور."),
+               text("Inspect the evidence review produced in this browser session.",
+                    "استعرض مراجعة الأدلة الناتجة في جلسة المتصفح الحالية."),
+               [text("Open this session's review or load the developer mock fixture.", "افتح مراجعة الجلسة أو حمّل نموذج المطور التجريبي."),
                text("There is no cross-user submission system yet.", "لا يوجد نظام لتبادل التسليمات بين المستخدمين بعد.")])
         st.caption(text("Sidebar → Navigation → Teacher", "الشريط الجانبي ← التنقل ← المعلم"))
     st.caption(text("On a narrow screen, open the sidebar from the arrow in the top corner.",
@@ -99,8 +99,8 @@ def render() -> None:
     a, b, c = st.columns(3, gap="medium")
     facts = [
         (a, "lock", text("Session-only privacy", "خصوصية على مستوى الجلسة"),
-         text("Uploaded files are not saved to disk. Data lives only in this browser session.",
-              "لا تُحفظ الملفات المرفوعة على القرص، وتبقى البيانات في جلسة المتصفح فقط.")),
+          text("Uploads are not saved to disk. Real mode sends extracted text and criteria to Gemini only with consent.",
+               "لا تُحفظ الملفات على القرص. يرسل الوضع الحقيقي النص المستخرج والمعايير إلى Gemini بموافقة فقط.")),
         (b, "person_off", text("No accounts", "بلا حسابات"),
          text("There is no sign-in. Student and Teacher are views, not access roles.",
               "لا يوجد تسجيل دخول. الطالب والمعلم واجهتان وليستا صلاحيات وصول.")),
@@ -115,11 +115,12 @@ def render() -> None:
 
     st.warning(
         text(
-            "**Limitations.** This is a foundation, not an assessment tool. PDFs are not read, "
-            "Gemini analysis is not connected, no grades or assessment decisions are produced, "
+            "**Limitations.** This is review support, not official assessment. Gemini can make mistakes. "
+            "Text-only PDFs are supported in real mode; scans and graphics are not. No grades are produced, "
             "no assignment answers are written, and no official BTEC criteria are bundled.",
-            "**القيود.** هذه نسخة تأسيسية وليست أداة تقييم. لا تُقرأ ملفات PDF، وتحليل Gemini غير موصول، "
-            "ولا تُنتج درجات أو قرارات تقييم، ولا تُكتب إجابات للواجبات، ولا تتضمن معايير BTEC رسمية.",
+            "**القيود.** هذه أداة مساعدة للمراجعة وليست تقييماً رسمياً. قد يخطئ Gemini. "
+            "يدعم الوضع الحقيقي PDF النصي فقط لا المسح الضوئي والرسومات. لا تُنتج درجات "
+            "ولا تُكتب إجابات للواجبات ولا تتضمن معايير BTEC رسمية.",
         ),
         icon=":material/info:",
     )

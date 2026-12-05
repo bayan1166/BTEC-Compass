@@ -2,6 +2,7 @@
 from html import escape
 from hashlib import sha256
 import json
+import re
 
 import streamlit as st
 
@@ -85,6 +86,23 @@ def clear_review() -> None:
     """Widget callback: invalidate before any screen can read the old review."""
     st.session_state.pop("review_results", None)
     st.session_state.pop("review_input", None)
+    st.session_state.pop("analysis_pending", None)
+    st.session_state.pop("review_guidance_language", None)
+
+
+def invalidate_analysis() -> None:
+    """Input/mode/config changes revoke consent before its widget is rendered."""
+    clear_review()
+    st.session_state.pop("analysis_consent", None)
+    st.session_state.pop("consent_context", None)
+
+
+def refresh_analysis_config() -> None:
+    from backend.config import configuration_identity
+    identity = configuration_identity()
+    if st.session_state.get("analysis_config") != identity:
+        invalidate_analysis()
+        st.session_state["analysis_config"] = identity
 
 
 def assignment_upload_key() -> str:
@@ -105,7 +123,8 @@ def reset_session() -> None:
     """Confirmation callback: clear only this session's work, before rendering."""
     st.session_state.pop(assignment_upload_key(), None)
     st.session_state.pop("criteria_input", None)
-    clear_review()
+    invalidate_analysis()
+    st.session_state.pop("analysis_mode", None)
     # File uploader values cannot be assigned through session_state. Rotate its
     # key instead so Streamlit cannot restore the previous widget's upload.
     st.session_state["session_reset_generation"] = (
@@ -146,7 +165,8 @@ def session_reset_controls() -> None:
 
 def retain_inputs() -> None:
     """Keep session widgets alive while their Student screen is not rendered."""
-    for key in (assignment_upload_key(), "criteria_input"):
+    refresh_analysis_config()
+    for key in (assignment_upload_key(), "criteria_input", "analysis_mode", "analysis_consent"):
         if key in st.session_state:
             st.session_state[key] = st.session_state[key]
 
@@ -168,7 +188,7 @@ def valid_results(results: list[dict]) -> bool:
 def status_label(status: str) -> str:
     return {
         "mock_only": text("Mock only · not assessed", "تجريبي فقط · لم يُقيَّم"),
-        "not_reviewed": text("Not reviewed", "لم يُراجع"),
+        "not_reviewed": text("Unable to assess", "تعذّر التقييم"),
         "evidence_found": text("Evidence found", "وُجدت أدلة"),
         "partial": text("Partial evidence", "أدلة جزئية"),
         "missing": text("Evidence missing", "أدلة مفقودة"),
@@ -321,18 +341,50 @@ def evidence_page(
     return matches[start:start + EVIDENCE_PAGE_SIZE], page, page_count
 
 
-def render_results(results: list[dict], download_key: str) -> None:
+def criterion_display_label(result: dict) -> str:
+    """Surface supplied P/M/D codes, retaining internal identity and source text."""
+    codes = list(dict.fromkeys(re.findall(
+        r"(?<!\w)[PMD][1-9]\d*(?!\w)", result["criterion_description"], flags=re.IGNORECASE,
+    )))
+    return " / ".join(codes) + " · " + result["criterion_id"] if codes else result["criterion_id"]
+
+
+def render_results(
+    results: list[dict], download_key: str, guidance_language: str | None = None,
+) -> None:
     if not valid_results(results):
         return
     payload_json = json.dumps(results, ensure_ascii=False, indent=2)
     st.divider()
     st.subheader(text("Smart Evidence Map", "خريطة الأدلة الذكية"), icon=":material/account_tree:")
-    mock_notice()
+    is_mock = any(result["evidence_status"] == "mock_only" for result in results)
+    if is_mock:
+        mock_notice()
+    else:
+        st.warning(text(
+            "AI EVIDENCE REVIEW — Gemini suggestions, not official assessment or grades. "
+            "Quotations were checked against extracted page text, not for substantive correctness. "
+            "A teacher must verify all findings. Original criteria and quotations remain unchanged.",
+            "مراجعة أدلة بالذكاء الاصطناعي — اقتراحات Gemini وليست تقييماً رسمياً أو درجات. "
+            "تم التحقق من مطابقة الاقتباسات لنص الصفحات المستخرج لا من صحة الاستنتاجات. "
+            "يجب على المعلم التحقق من جميع النتائج. تبقى المعايير الأصلية والاقتباسات دون تغيير.",
+        ))
+        labels = {"en": "English", "ar": "العربية"}
+        language_label = labels.get(guidance_language, text("Not recorded", "غير مسجّلة"))
+        st.caption(text("AI guidance language: ", "لغة إرشادات الذكاء الاصطناعي: ") + language_label)
+        selected = "ar" if st.session_state.get("language") == "العربية" else "en"
+        if guidance_language != selected:
+            st.info(text(
+                "Existing guidance keeps its recorded language. Switching the interface language sends no "
+                "request and does not translate results. In Student, explicitly analyze again for English guidance.",
+                "تحتفظ الإرشادات الحالية بلغتها المسجّلة. تغيير لغة الواجهة لا يرسل طلباً ولا يترجم النتائج. "
+                "في واجهة الطالب، اطلب التحليل مجدداً صراحةً للحصول على إرشادات عربية.",
+            ))
     counts: dict[str, int] = {}
     for result in results:
         counts[result["evidence_status"]] = counts.get(result["evidence_status"], 0) + 1
     unable = sum(counts.get(s, 0) for s in UNASSESSED)
-    hidden = unable > 0
+    hidden = is_mock
     na = text("Not assessed", "لم يُقيَّم")
     na_detail = text("No review has been performed", "لم تُجرَ أي مراجعة")
 
@@ -349,7 +401,8 @@ def render_results(results: list[dict], download_key: str) -> None:
         (text("Missing evidence", "أدلة مفقودة"), assessed("missing"),
          na_detail if hidden else text("Reported by payload", "وفق بيانات المراجعة"), "missing"),
         (text("Unable to assess", "تعذّر التقييم"), str(unable),
-         text("Mock only or not reviewed", "تجريبي أو لم يُراجع"), "neutral"),
+         (text("Mock only · not assessed", "تجريبي فقط · لم يُقيَّم") if is_mock else
+          text("Could not assess reliably", "تعذرت المراجعة الموثوقة")), "neutral"),
     ]
     cols = st.columns(5, gap="small")
     for col, (label, value, detail, tone) in zip(cols, cards):
@@ -359,8 +412,8 @@ def render_results(results: list[dict], download_key: str) -> None:
         st.caption(text(f"“—” means {na.lower()}: placeholders are never counted as findings.",
                         f"«—» تعني {na}: لا تُحسب البيانات التجريبية كنتائج."))
     st.caption(text(
-        "Evidence coverage is hidden: no real analysis is connected. Coverage would never be a grade.",
-        "تغطية الأدلة مخفية: لا يوجد تحليل حقيقي موصول. والتغطية لن تكون درجة بأي حال.",
+        "Evidence states are review guidance only, never grades. Unable to assess is not missing evidence.",
+        "حالات الأدلة إرشادات للمراجعة فقط وليست درجات. تعذّر التقييم لا يعني غياب الأدلة.",
     ))
     search_key = f"{download_key}_criterion_search"
     include_review_notes = st.checkbox(
@@ -427,7 +480,7 @@ def render_results(results: list[dict], download_key: str) -> None:
         if query.strip():
             headers.append(matched_label)
         rows = "".join(
-            '<tr><td><bdi class="compass-id" dir="ltr">' + escape(r["criterion_id"])
+            '<tr><td><bdi class="compass-id" dir="ltr">' + escape(criterion_display_label(r))
             + '</bdi></td><td dir="auto">' + escape(r["criterion_description"]) + "</td><td>"
             + status_pill(r["evidence_status"]) + "</td>"
             + (f'<td dir="auto">{escape(match_summary(r))}</td>' if query.strip() else "")
@@ -448,35 +501,46 @@ def render_results(results: list[dict], download_key: str) -> None:
             no_matching_criteria()
         for index, result in visible_results:
             # Isolate local IDs from the surrounding Arabic expander label.
-            title = text(f"Criterion {index}", f"المعيار {index}") + " · \u2066" + result["criterion_id"] + "\u2069"
+            title = text(f"Criterion {index}", f"المعيار {index}") + " · \u2066" + criterion_display_label(result) + "\u2069"
             with st.expander(title, expanded=len(visible_results) == 1, icon=":material/rule:"):
                 _html(f'<div class="compass-detail-head"><bdi class="compass-id" dir="ltr">'
-                      f'{escape(result["criterion_id"])}</bdi>{status_pill(result["evidence_status"])}</div>')
+                      f'{escape(criterion_display_label(result))}</bdi>{status_pill(result["evidence_status"])}</div>')
                 if query.strip():
                     st.caption(f"{matched_label}: {match_summary(result)}")
+                st.caption(text("Original criterion (verbatim)", "المعيار الأصلي (دون تغيير)"))
                 literal(result["criterion_description"])
+                if not is_mock and result["evidence_excerpts"]:
+                    st.caption(text(
+                        "Excerpt 1 matches page reference 1, and so on; repeated pages are intentional.",
+                        "المقتطف الأول يقابل مرجع الصفحة الأول وهكذا؛ تكرار الصفحات مقصود.",
+                    ))
                 render_entries(text("Evidence excerpts", "مقتطفات الأدلة"), result["evidence_excerpts"],
-                            text("No excerpts supplied. For mock reviews, the PDF has not been read.",
-                                 "لا توجد مقتطفات مُدخلة. في المراجعة التجريبية لم يُقرأ ملف PDF."),
+                             (text("No excerpts supplied. The PDF has not been read in mock mode.",
+                                   "لا توجد مقتطفات مُدخلة. لم يُقرأ ملف PDF في الوضع التجريبي.") if is_mock else
+                              text("No verified evidence excerpts were returned for this criterion.",
+                                   "لم تُرجع مقتطفات أدلة متحققة لهذا المعيار.")),
                             translate=False)
                 st.markdown("##### " + text("Page references", "مراجع الصفحات"))
                 if result["page_references"]:
                     st.code(", ".join(str(p) for p in result["page_references"]), language=None)
                 else:
                     st.caption(text("No page references supplied; no pages assessed in mock mode.",
-                                    "لا توجد مراجع صفحات؛ لم تُقيَّم أي صفحات في الوضع التجريبي."))
-                render_list(text("Missing requirements", "المتطلبات الناقصة"),
-                            result["missing_requirements"],
-                            text("None supplied. This does not establish that requirements are met.",
-                                 "لا توجد بنود مُدخلة. هذا لا يعني استيفاء المتطلبات."))
-                render_list(text("Improvement suggestions", "اقتراحات التحسين"),
-                            result["improvement_suggestions"],
-                            text("No suggestions supplied. Review your teacher's brief manually.",
-                                 "لا توجد اقتراحات مُدخلة. راجع موجز المعلم يدوياً."))
+                                     "لا توجد مراجع صفحات؛ لم تُقيَّم أي صفحات في الوضع التجريبي.") if is_mock else
+                               text("No verified page citations for this criterion.",
+                                    "لا توجد استشهادات صفحات متحققة لهذا المعيار."))
+                render_entries(text("Missing requirements", "المتطلبات الناقصة"),
+                               result["missing_requirements"],
+                               text("None reported. This is not an official assessment decision.",
+                                    "لم يُبلغ عن بنود ناقصة. هذا ليس قرار تقييم رسمياً."), translate=is_mock)
+                render_entries(text("Improvement suggestions", "اقتراحات التحسين"),
+                               result["improvement_suggestions"],
+                               text("No suggestions supplied. Review your teacher's brief manually.",
+                                    "لا توجد اقتراحات مُدخلة. راجع موجز المعلم يدوياً."), translate=is_mock)
     st.download_button(
-        text("Download mock JSON", "تنزيل JSON التجريبي"),
+        text("Download mock JSON", "تنزيل JSON التجريبي") if is_mock else
+        text("Download AI review JSON (not grades)", "تنزيل مراجعة AI بصيغة JSON (ليست درجات)"),
         payload_json,
-        file_name="btec-compass-mock-results.json",
+        file_name="btec-compass-mock-results.json" if is_mock else "btec-compass-ai-evidence-review.json",
         mime="application/json",
         key=download_key,
         icon=":material/download:",

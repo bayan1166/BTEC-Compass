@@ -3,6 +3,16 @@ name: Streamlit bilingual testing
 description: Avoid false failures when AppTest evaluates language-dependent widget formatters.
 ---
 
+A brief screenshot can capture Streamlit's initial loading skeleton even when the
+running app and browser navigation work normally.
+
+**Why:** Read-only browser verification resolved the skeleton and rendered Home
+and Student after snapshot captures had shown only the loading state.
+
+**How to apply:** Do not change startup code based on an early screenshot alone.
+Check workflow/health first and, when Preview readiness is in question, allow a
+browser to settle and verify actual page content and navigation.
+
 Test bilingual presentation through a focused renderer harness with the language
 set inside the test script. Treat full-app AppTest language-switch failures
 carefully when existing radio widgets format their options using session state.
@@ -30,3 +40,13 @@ can falsely report that the page read a rejected upload.
 **How to apply:** Use uploader state changes for callbacks and retries. To prove
 that page validation avoids reading rejected files, inject an in-memory upload
 at the uploader return boundary. Neither approach tests browser upload transport.
+
+Zero-network AppTest checks should block socket connections, not construction of
+every socket.
+
+**Why:** AppTest's asyncio event loop creates a local socketpair before the app
+script runs. Blocking socket construction fails the harness without exercising
+the application.
+
+**How to apply:** Block connection operations and mock the provider boundary in
+UI tests. A direct synchronous backend check can prohibit socket construction.

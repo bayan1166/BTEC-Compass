@@ -23,9 +23,9 @@ def render() -> None:
     session_reset_controls()
     st.info(text(
         "This view is not access-controlled. Student and Teacher are views, not protected roles. "
-        "Only this browser session's mock review or a developer fixture is available—not another student's work.",
+        "Only this browser session's review or a developer mock fixture is available—not another student's work.",
         "هذه الواجهة غير محمية بصلاحيات وصول. الطالب والمعلم واجهتان وليستا دورين محميين. "
-        "المتاح هو المراجعة التجريبية لهذه الجلسة أو نموذج المطور فقط، وليس عمل طالب آخر.",
+        "المتاح هو مراجعة هذه الجلسة أو نموذج المطور التجريبي فقط، وليس عمل طالب آخر.",
     ), icon=":material/lock_open:")
     source = st.radio(
         text("Review source", "مصدر المراجعة"),
@@ -47,9 +47,9 @@ def render() -> None:
                             text("Nothing has been generated in Student during this session.",
                                  "لم يُنشأ شيء في واجهة الطالب خلال هذه الجلسة."))
                 st.write(text(
-                    "Use Student in the sidebar to select a PDF, add teacher-supplied criteria and generate a mock review. "
+                    "Use Student in the sidebar to select a PDF, add teacher-supplied criteria and choose offline mock or consented Gemini review. "
                     "Or select Developer mock fixture above to inspect the format without an upload.",
-                    "اختر الطالب من الشريط الجانبي لتحديد PDF وإضافة معايير المعلم وإنشاء مراجعة تجريبية. "
+                    "اختر الطالب لتحديد PDF وإضافة معايير المعلم واختيار التجربة دون اتصال أو مراجعة Gemini بموافقة. "
                     "أو اختر نموذج المطور أعلاه لاستعراض التنسيق دون رفع ملف.",
                 ))
                 st.caption(text("On a narrow screen, open the sidebar from the top corner.",
@@ -77,4 +77,5 @@ def render() -> None:
             ), icon=":material/error:")
             st.button(text("Retry fixture", "إعادة محاولة النموذج"), key="retry_fixture")
             return
-    render_results(results, "teacher_download")
+    render_results(results, "teacher_download",
+                   st.session_state.get("review_guidance_language") if source == "session" else None)

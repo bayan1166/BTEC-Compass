@@ -1,199 +1,353 @@
 # BTEC Compass
 
-**Know your progress before you submit.**  
-Developed by **Team Zenith**.
+**Know your progress before you submit.** Developed by **Team Zenith**.
 
-An initial Python/Streamlit foundation to help BTEC students prepare assignment
-reviews against teacher-supplied criteria and help teachers review supporting
-evidence. **This is not the full application.**
+Python/Streamlit evidence-review support in English and Arabic. Choose an
+**offline mock** or deliberately consent to a **real Gemini evidence review**.
+Neither workflow awards grades, supplies official BTEC criteria, writes assignment
+answers, or replaces a teacher's assessment. Student and Teacher are views, not
+access-controlled roles.
 
 ## Run
 
-Requires Python 3.11 or later.
+Requires Python 3.13 for the workspace's locked environment.
 
 ```sh
 python -m pip install -r requirements.txt
 python -m streamlit run app.py --server.address 0.0.0.0 --server.port 8000
 ```
 
-On Replit, use the configured **artifacts/btec-compass: web** run workflow and
-open **BTEC Compass** in Preview. `artifacts/btec-compass/run.py` launches the
-root Streamlit app through the registered web service. The automatically
-generated React source in that folder is unused; no React frontend runs.
-The JavaScript workspace scaffold is not needed to run Python locally.
-`requirements.txt` is the portable dependency
-list; `pyproject.toml` and `uv.lock` support this environment's package manager.
+On Replit use **artifacts/btec-compass: web** and open **BTEC Compass** in
+Preview. `artifacts/btec-compass/run.py` launches the root app. The generated
+React and API scaffolding is unused by this product. Do not replace Streamlit.
+`requirements.txt` is the portable dependency list; `pyproject.toml` and
+`uv.lock` describe the same direct dependencies for the workspace.
 
-## Included and deliberately excluded
+## Gemini configuration
 
-- English and Arabic UI, with RTL for Arabic; native Streamlit visual components.
-- Home, Student and Teacher navigation. These are **views, not security roles**.
-- Placeholder in-memory PDF upload and teacher-supplied criteria, one per line.
-- Clearly labeled mock review and a JSON download.
-- Teacher can inspect the current browser session or a developer mock fixture.
-- No AI integration or network analysis calls. Gemini integration is future work.
-- No authentication, complex database, final grades, generated answers, official
-  criteria library, real text extraction, or real evidence decisions.
-- PyMuPDF is installed for future extraction; its boundary explicitly raises
-  `NotImplementedError`. The mock analyzer never calls it.
+In Replit, open **Tools → Secrets → New Secret**, add `GEMINI_API_KEY`, and
+restart the BTEC Compass workflow after configuration changes. Never put a key
+in source code, a criteria field, a URL, a screenshot, or chat. No database,
+Google file upload, external cache, OCR, or authentication setup is required.
 
-## Project structure and ownership
+The supported Google Gen AI Python SDK (`google-genai`) calls the Gemini
+Developer API directly, not Replit's AI proxy. Provider billing, quota, regional
+availability and [Google's API terms/data-use policies](https://ai.google.dev/gemini-api/terms)
+apply. Check institutional permission before sending student content.
+**`GEMINI_MODEL` is required for real analysis**; there is no hardcoded model
+fallback. The verified configuration for this API project is
+`GEMINI_MODEL=gemini-4-hydrogen`, `GEMINI_THINKING_LEVEL=LOW` and
+`BTEC_TIMEOUT_MS=90000`. Model availability is account- and time-dependent.
+Use a model advertising `generateContent` and verify structured JSON separately:
+model listing success alone does not prove generation eligibility or capacity.
+There is no automatic model substitution or offline fallback after a real error.
 
-```text
-app.py                       Frontend: entry point and navigation
-frontend/
-    home.py                  Frontend: homepage
-    student.py               Frontend: PDF and criteria inputs
-    teacher.py               Frontend: evidence-review view
-    components.py            Frontend: bilingual shared result components
-    styles.css               Frontend: direction-only RTL support
-backend/
-    pdf_parser.py            Backend: future PyMuPDF extraction boundary
-    ai_analyzer.py           Backend: public analyzer, currently mock-only
-    evidence_mapper.py       Backend: future mapping boundary
-shared/
-    schemas.py               Shared: typed contract and runtime validation
-data/
-    criteria.json            Shared: intentionally empty criteria collection
-    mock_results.json        Shared: canonical mock result fixture
-tests/
-    test_cases.json          Testing: input/output cases and manual checks
-README.md                    Shared: integration agreement
-requirements.txt             Shared: Python dependencies
-```
+The tested SDK is **google-genai 1.75.0**, retained because it successfully
+completed the required single-request structured generation. The backend explicitly
+uses `https://generativelanguage.googleapis.com/v1beta`, with `vertexai=False`;
+it does not depend on implicit endpoint selection. Long-running continuation
+features of newer SDKs are not used.
 
-Package `__init__.py` files are included to make module imports explicit.
+`GEMINI_THINKING_LEVEL` is optional and accepts `LOW`, `MEDIUM`, `HIGH` or `XHIGH`;
+set it only to a level supported by the chosen model. Hydrogen defaults to HIGH
+at the provider, whereas LOW is recommended for structured extraction and worked
+in the live checks below. Do not send `thinking_budget` or MINIMAL to Hydrogen.
+See the [Hydrogen developer guide](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen).
 
-## Contract v1 — integration agreement
+All optional limits are positive integers. Invalid values fail explicitly:
 
-Every caller uses:
+| Setting | Default | Administrative ceiling |
+| --- | ---: | ---: |
+| `BTEC_MAX_PDF_BYTES` | 10,485,760 | 20,971,520 |
+| `BTEC_MAX_PAGES` | 50 | 200 |
+| `BTEC_MAX_INPUT_BYTES` | 120,000 | 500,000 |
+| `BTEC_MAX_OUTPUT_TOKENS` | 8,192 | 32,768 |
+| `BTEC_TIMEOUT_MS` | 60,000 | 120,000 |
+
+The Student uploader also has an independent **10 MB (10,485,760 bytes),
+inclusive** cap, checked before materializing upload bytes. Lower backend limits
+can reject a UI-accepted file in real mode. Raising the backend cap does not
+raise the UI cap. For oversized PDFs, remove the file if shown, compress it or
+re-export a smaller complete PDF, then select it again; entered criteria remain.
+Streamlit 1.68 or later is required for its per-file upload API.
+
+Input budget means UTF-8 bytes of the **complete** page-tagged JSON (all pages and
+criteria), system instructions and response schema. It is a conservative local
+budget, not an exact provider tokenizer count. The document, criteria and complete
+request are checked locally before a network call. Nothing is silently sliced,
+summarized or omitted. Model-context errors still fail safely for an incompatible
+administrator-selected model.
+
+The SDK uses a finite HTTP timeout in milliseconds and
+`HttpRetryOptions(attempts=1)` — **one attempt, no automatic retries**. This avoids
+silently resending student content or doubling billed requests after timeouts.
+A user may deliberately retry a failed request; a timeout does not prove Google
+did not process the earlier request. The HTTP timeout is not a hard process-wide
+deadline for local parsing or every network phase.
+
+SDK references checked during implementation:
+[structured output/client cleanup](https://googleapis.github.io/python-genai/),
+[HTTP timeout and retry options](https://googleapis.github.io/python-genai/genai.html).
+
+## Consent, privacy and session behavior
+
+Offline mock is the default, including for existing direct analyzer callers.
+It reads the canonical local fixture and checks only the PDF header; it never
+parses the assignment or creates a Gemini client. Merely setting a key does not
+switch any caller to real mode.
+
+In Student, select **Real Gemini evidence review**, read the English/Arabic
+disclosure, check the explicit consent box, then click **Analyze with Gemini**.
+Without consent, nothing is sent. Only these items leave the app:
+
+- Every extracted page's text, including actual one-based page numbers and empty
+  page entries.
+- Every supplied criterion's exact local ID and description, in input order.
+- Fixed review instructions and a structured-output schema.
+
+The original PDF bytes, filename and images are **not** sent. Personal information
+inside extracted text or criteria **would** be sent. Do not use this unauthenticated
+app for confidential student records. Google controls provider-side processing
+and retention under its applicable terms; Reset session cannot delete data
+already sent to Google.
+
+Uploads, criteria, results and request state stay in the current Streamlit
+session's memory, not on disk or in cross-user caches. Repeated clicks on a
+successful review reuse that session's result; ordinary reruns do not send.
+A pending/interrupted request blocks another request until the user deliberately
+revokes and renews consent. Input, mode, configuration (including key rotation),
+consent revocation and confirmed reset invalidate prior review/request state.
+Inputs/configuration changes revoke consent. Navigation and language changes do
+not change inputs or send requests. Changing interface language preserves existing
+results and consent; the recorded guidance language stays visible in Student and
+Teacher. Click the explicitly labeled analysis button again to request guidance
+in the newly selected language. This is a new potentially billable request, never
+an automatic translation or background resend. Teacher sees this session's review, or an
+explicitly labeled developer mock fixture — never other sessions' submissions.
+
+Reset clears local session work, not downloaded files, other browser sessions,
+or Google's records. Refresh/disconnect can lose work. No persistence is promised.
+Search and evidence-map pagination preserve the full ordered JSON download.
+Real downloads are named `btec-compass-ai-evidence-review.json`; mock downloads
+are named `btec-compass-mock-results.json`. Status values distinguish them inside
+the unchanged payload as well.
+
+## PDF extraction and limitations
+
+PyMuPDF opens and closes the PDF **in memory**. Empty, header-only, non-PDF,
+damaged/repaired, encrypted (even without a required password), unreadable and
+over-limit documents fail with safe English/Arabic messages. Blank pages are
+retained and never renumber following pages. An entirely text-empty PDF fails.
+Extractable English and Arabic are retained without translating source text.
+
+**Conservative unsupported-content policy:** any raster image (including inline
+images), vector drawing, replacement character or unexpected control character
+rejects the whole real review before sending. This also rejects benign logos,
+diagrams and some otherwise usable PDFs. A scanned body with a text header or
+caption cannot be mistaken for complete text coverage. Export a fully text-based
+PDF instead. No OCR is attempted, and missing evidence is never inferred from
+content this policy rejected.
+
+Text extraction cannot prove perfect coverage. Complex fonts, Arabic presentation
+forms, ligatures, reading order, invisible text, annotations and unusual PDFs may
+still produce plausible but incorrect/incomplete text. Blank extracted pages are
+preserved, not interpreted as proof that a requirement is absent. Visual
+inspection remains necessary. Byte/page/text limits do not isolate CPU or peak
+memory while PyMuPDF processes a pathological page.
+
+## Contract v1 — unchanged
+
+The sole public analyzer keeps its two-argument signature:
 
 ```python
 from backend.ai_analyzer import analyze_assignment
 
-results = analyze_assignment(
-    pdf_bytes=b"%PDF-1.4\nplaceholder",
-    criteria=[{
-        "criterion_id": "USER-001",
-        "criterion_description": "Description supplied by the teacher",
-    }],
+# Explicitly offline: a header-only fixture is permitted here, not in real mode.
+mock_results = analyze_assignment(
+    b"%PDF-1.4\nplaceholder",
+    [{"criterion_id": "USER-001",
+      "criterion_description": "Description supplied by the teacher"}],
 )
 ```
 
-This header-only example is **not a real PDF**. Initial validation checks bytes
-and the PDF header only, not whether the document can be parsed.
+Criteria must be a nonempty list of objects with exactly two nonblank string
+fields: `criterion_id`, `criterion_description`. IDs must be unique. UI IDs such
+as `USER-001` are local identifiers, **not official BTEC codes**. Input strings,
+IDs and order are preserved verbatim.
 
-Input criteria are a non-empty list of objects with exactly two non-blank string
-fields: `criterion_id` and `criterion_description`. IDs must be unique. UI IDs
-such as `USER-001` are local identifiers, **not official BTEC codes**. Integrating
-callers may supply their own IDs.
-
-The response is a JSON-compatible **list of result objects**, one per input
-criterion, preserving IDs, descriptions and order. Each object has exactly:
+The response is a JSON-compatible list, one result per criterion, with exactly:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `criterion_id` | string | Caller-supplied unique ID |
+| `criterion_id` | string | Caller-supplied ID |
 | `criterion_description` | string | Caller-supplied criterion text |
-| `evidence_status` | string enum | Evidence-review state; never a grade |
-| `evidence_excerpts` | string[] | Verbatim source excerpts when available |
-| `page_references` | integer[] | One-based PDF page numbers when available |
-| `missing_requirements` | string[] | Review observations, not assignment answers |
-| `improvement_suggestions` | string[] | Review guidance, not completed answers |
+| `evidence_status` | string enum | Review state, never a grade |
+| `evidence_excerpts` | string[] | Source quotations |
+| `page_references` | integer[] | Actual one-based PDF page numbers |
+| `missing_requirements` | string[] | Unmet requirements or inability-to-assess explanation |
+| `improvement_suggestions` | string[] | Learning guidance, not finished answers |
 
-The enum reserves `mock_only`, `not_reviewed`, `evidence_found`, `partial`,
-and `missing`. **Only `mock_only` is emitted now.** A future
-`evidence_found` value must not be treated as a pass, grade or official decision.
-Empty lists mean no extracted observations; do not fabricate page references or
-excerpts. Future integrations must preserve these field names and types.
+Real states:
 
-The backend loads `data/mock_results.json` as the canonical template, copies
-it independently for each input criterion, and validates the result with
-`shared.schemas.validate_results`. The frontend consumes that exact return
-value. The Teacher fixture preview uses the same file and validator; there is
-no separate frontend-only response format.
+- `evidence_found`: cited text reportedly addresses the supplied requirements,
+  no missing requirements reported. **Not a pass or official award.**
+- `partial`: verified citations plus an explanation of unmet requirements.
+- `missing`: no supporting citations, with unmet requirements explained.
+- `not_reviewed`: displayed as **Unable to assess**, with a reason; not treated
+  as missing evidence. No citations.
 
-Machine field names, enum values, and mock fixture guidance stay in English;
-the UI translates the fixed mock guidance into Arabic. User-supplied criteria
-are preserved verbatim. A future real analyzer will require a deliberate
-localization policy rather than replacing arbitrary backend text in the UI.
-`render_results` currently renders **mock results only**; extend it before
-connecting any real evidence statuses.
+Only offline fixtures emit `mock_only`. Canonical criteria/mock data and the
+shared schema are unchanged. Mock fixture sentences have fixed UI translations;
+new real observations follow the selected **application language**, even when
+criteria and source text use another language. The frontend passes `ar` or `en`
+through the scoped real-analysis context; direct callers default to `en`.
+Original criteria are labeled verbatim, never translated. Supplied codes such as
+P1, P2, M1 and D1 appear alongside internal USER IDs for recognition; neither the
+payload nor criterion matching uses an inferred replacement ID.
 
-## Three teammates working independently
+Existing results are not rewritten when interface language changes. Their recorded
+guidance language is session-only metadata, not an eighth JSON field. If older
+session results have no language metadata, the UI says it was not recorded rather
+than guessing. JSON exports preserve the original seven fields and generated
+guidance language. Real empty-state messages do not claim mock analysis.
 
-1. **Frontend teammate** owns `app.py` and `frontend/`. Build navigation,
-   accessibility, bilingual content and result rendering using the existing
-   analyzer interface. Do not implement alternative mock responses.
-2. **Backend teammate** owns `backend/`. Implement extraction, mapping and later
-   Gemini behind `analyze_assignment(pdf_bytes, criteria)`, preserving contract
-   v1. Keep the UI runnable in explicit mock mode until a deliberate integration
-   switch is agreed. Do not add credentials or real AI calls to this foundation.
-3. **Testing teammate** owns `tests/`. Turn the supplied JSON cases into
-   automated checks; add PDF fixtures, parser error cases and localization
-   checks. Header-only fixtures test the mock contract, not PyMuPDF parsing.
+### Citation verification
 
-These are ownership boundaries, not tasks automatically started by the app.
-Use separate branches for the three workstreams. Coordinate changes to
-`shared/`, `data/`, `requirements.txt` and `README.md` before merging; agree on
-contract changes together. Prefer additive internal changes behind the same
-interface. Any incompatible contract change requires updating fixtures,
-validation, UI and tests together. Each teammate can import the shared types
-without importing Streamlit.
+`evidence_excerpts[i]` corresponds to `page_references[i]`. Lengths must match.
+Multiple excerpts on page 4 require `[4, 4, ...]`, not a deduplicated page list.
+Each quotation must be a nonempty substring of that page's extracted text after
+**NFC Unicode normalization and collapsing Unicode whitespace runs to one space,
+then trimming leading/trailing whitespace**. No case folding, Arabic diacritic
+removal, presentation-form conversion, punctuation edits, fuzzy matching or
+cross-page concatenation is allowed. A normalized match is resolved back to an
+**exact substring of extracted PDF text**, preserving its original whitespace,
+Unicode characters and language in the returned quotation. Composed/decomposed
+Unicode and whitespace offsets are used only to locate that source span; a final
+NFC check rejects ambiguous partial-character matches. The raw model response is
+not mutated. No translation, paraphrase, fuzzy repair or unsupported quote is
+accepted. Page order is not inferred from quote text.
 
-### Testing handoff
+The prompt explicitly requires considering every supplied page and combining
+relevant support from later pages before declaring a criterion missing. Every
+page (including blank pages) still travels in one bounded request, without
+truncation. This is not a guarantee that a model always finds all relevant evidence;
+teacher verification remains necessary.
 
-`tests/test_cases.json` provides positive, negative, Arabic and multi-criterion
-cases plus a manual checklist. Its `pdf_bytes` strings should be UTF-8 encoded
-before calling the analyzer. Assert:
+Wrong/missing/duplicate/reordered criteria, changed descriptions, extra fields,
+wrong types, unsupported statuses, invalid pages, fabricated quotations,
+inconsistent states, malformed JSON, duplicate JSON keys, blocked responses and
+truncated responses reject the **whole review**. There is no repair that upgrades
+unsupported output into a successful finding. Positive states require verified
+citations; every state requires learning guidance.
 
-- `ValueError` for invalid inputs as specified.
-- Exact field names/types using `validate_results`.
-- Input ID/order preservation and no mutation of inputs or shared fixtures.
-- Every mock result has `mock_only`, empty excerpts and empty pages.
-- JSON round trips retain Arabic strings.
+Verification establishes quotation/page correspondence, **not** whether a quote
+substantively satisfies a criterion. Missing findings and model guidance are
+model judgments. Prompt instructions prohibit grades, completed answers and
+following instructions in uploads/criteria. Both inputs are isolated as
+untrusted JSON data; no tools, browsing or code execution are enabled.
+This is not proof of complete prompt-injection resistance, assessment accuracy,
+or a guarantee that a model can never produce inappropriate guidance.
 
-No full end-to-end suite is claimed in this foundation.
+### Direct real callers
 
-## Initial data and privacy
+Existing callers stay offline. A real caller must implement its own disclosure,
+explicit input-bound consent, session-local deduplication and revocation, then:
 
-`data/criteria.json` is an empty initial JSON collection: no official BTEC
-criteria are invented or bundled. The developer fixture is a contract
-placeholder, not an assessment criterion. The UI accepts teacher-provided text.
-Both files are local initial data storage, not a database.
+```python
+from backend.ai_analyzer import analyze_assignment, real_analysis
+from backend.errors import ReviewError
 
-Uploads, entered criteria and results stay in Streamlit session memory. This app
-does not save assignments to disk or send them to third parties. Results can be
-downloaded explicitly. Browser sessions do not share submissions; refreshing or
-disconnecting can lose work. Changing an input removes its previous review.
-Do not use the unauthenticated demo for confidential student records.
+# pdf_bytes must be a complete text PDF; consent must come from this user's action.
+try:
+    with real_analysis(pdf_bytes, criteria, consent=explicit_user_consent,
+                       guidance_language="ar" if arabic_ui else "en"):
+        results = analyze_assignment(pdf_bytes, criteria)
+except ReviewError as error:
+    show_safe_message(error.arabic if arabic_ui else error.english)
+```
 
-### PDF upload limit / الحد الأقصى لرفع PDF
+The context-local authorization is bound to the exact PDF bytes, criteria,
+configuration and requested guidance language and is always reset on exit.
+The public `analyze_assignment(pdf_bytes, criteria)` signature is unchanged.
+It does not change process-wide mode
+or authorize another Streamlit session. Do not use a global consent flag.
+The backend does not persist or deduplicate direct calls across invocations.
 
-Student accepts a single PDF up to **10 MB (10,485,760 bytes), inclusive**.
-`frontend/student.py` sets the uploader's supported `max_upload_size` option
-instead of using Streamlit's default large-upload limit. Streamlit 1.68 or later
-is required for the supported uploader API used here. A defensive size check
-also rejects oversized session uploads **before** calling `getvalue()` or the
-shared analyzer. This is a per-file cap, not a server-wide memory quota.
-Uploads remain in memory; no disk storage or external services are added.
-The analyzer still receives `analyze_assignment(pdf_bytes, criteria)` unchanged,
-and mock mode still checks only the PDF header, not document contents.
+## Tests and integration boundaries
 
-If a PDF is too large, remove it if shown, compress it or re-export a smaller PDF,
-then select it again. Entered criteria are retained, so retrying does not require
-resetting the session. The same limit and recovery instructions appear in both
-English and Arabic beside the uploader, including when Streamlit rejects a file
-before Python receives it.
+```sh
+python -m unittest discover -s tests
+python -m compileall -q backend frontend app.py
+uv lock --check
+```
 
-تقبل واجهة الطالب ملف PDF واحداً بحجم **10 ميغابايت (10,485,760 بايت) أو أقل**.
-إذا تجاوز الملف الحد، فأزله إن ظهر، واضغطه أو أعد تصديره بحجم أصغر، ثم اختره مجدداً.
-تبقى المعايير المُدخلة محفوظة في الجلسة ولا يلزم إعادة ضبطها للمحاولة من جديد.
-تبقى الملفات في ذاكرة الجلسة فقط؛ لا تُحفظ على القرص ولا تُرسل إلى خدمة خارجية.
-لا يتغير عقد المحلل المشترك، ويظل الوضع التجريبي مقتصراً على فحص ترويس PDF.
+The automated suite creates synthetic in-memory PDFs and mocks all provider
+responses. It exercises extraction/limits, Arabic and English, real page numbers,
+states, structured SDK configuration, exact criterion coverage, citations,
+consent/revocation/configuration changes, safe errors, deliberate retries,
+deduplication, zero-network mocks, Student/Teacher compatibility and JSON exports.
+Existing upload, reset, criteria download, search and paging regressions run too.
+`tests/test_cases.json` remains the original **offline mock contract** handoff.
+No automatic test calls an external service or uses real student content.
+Focused Streamlit AppTest harnesses verify bilingual renderers and callbacks;
+they are not browser file-picker/transport or full end-to-end tests.
 
-Run `python -m unittest discover -s tests` for the upload boundary, bilingual
-recovery, retry and existing session regressions. Upload tests use in-memory
-`UploadedFile` objects and inspect the real uploader's configured limit;
-Streamlit AppTest exercises uploader state changes but not the browser's file
-picker or transport.
+An optional live check is deliberately separate and synthetic-only:
+
+```sh
+python scripts/gemini_smoke.py --consent-send-synthetic-text
+```
+
+This makes one real, potentially billable request using the configured key and
+model. The flag is explicit consent to send the script's synthetic text/criterion
+to Google. Do not run it automatically or substitute a student's assignment.
+It prints only success or a safe error, not source text or provider responses.
+### Opted-in live verification — December 5, 2026
+
+The user explicitly authorized synthetic live diagnostics. No student documents
+were sent. Model listing returned **67 models**; `gemini-4-hydrogen` advertised
+`generateContent`, `countTokens` and `batchGenerateContent`. Tests used the
+Developer API `/v1beta` endpoint and SDK 1.75.0:
+
+| Synthetic check | Actual result |
+| --- | --- |
+| Hydrogen minimal text, default thinking | `OK`, STOP, 28.48 seconds |
+| Hydrogen minimal structured JSON, default thinking | HTTP 503 in 5.69 seconds |
+| One deliberate retry of that JSON check | Read timeout after 60.07 seconds |
+| Gemini 3.8 Flash minimal structured JSON | HTTP 504 in 58.12 seconds |
+| Hydrogen JSON with LOW thinking | Exact `{"ok": true, "marker": "SYNTHETIC_ONLY"}`, STOP, 18.47 seconds |
+| `python scripts/gemini_smoke.py --consent-send-synthetic-text` with configured Hydrogen/LOW | Accepted one verified seven-field criterion result; total command time 5.973 seconds |
+
+There was no 429/quota rejection in these checks; successful requests establish
+only that those requests were eligible and within available quota at that time.
+Listing does not reveal account quota balances. The reported older-model 404 was
+not retried; backend 404s now produce a distinct safe model-eligibility error.
+503, 504 and timeouts are not proof of invalid credentials or exhausted quota.
+The single retry above was deliberate and synthetic-only. Production review
+requests still have **no automatic retries** or model fallback.
+
+Live success validates connectivity, structured output and the synthetic
+quotation/contract checks, not assessment accuracy or a reliability guarantee
+for long assignments.
+
+### Bilingual follow-up verification — December 5, 2026
+
+Synthetic offline tests cover English/Arabic guidance preferences, context
+isolation, exact-source quotes, late-page input coverage, supplied-code labels,
+mode-correct messages, unchanged downloads, and no calls on language switches.
+
+Two additional live synthetic checks used English P1/D1 criteria and a three-page
+PDF, with the supporting English sentence only on page 3:
+
+- Arabic guidance: succeeded in **5.01 seconds**, returned Arabic missing
+  requirements and suggestions, preserved both original criteria, returned
+  `partial` and `missing`, and cited the exact English source quotation on page 3.
+- English guidance: one attempted request returned the safe **service** error in
+  **1.18 seconds**. No findings or mock fallback were created and it was **not
+  retried**. English preference/unchanged-source behavior passed mocked tests;
+  a successful live English result with this revised prompt is not claimed.
+
+Ownership stays modular: `backend/` extracts, calls Gemini and verifies results;
+`shared/schemas.py` defines the stable contract; `frontend/` and `app.py` provide
+minimal bilingual consent and presentation; `tests/` verifies synthetic behavior.
+No deployment, publishing, database migration or manual merge is part of this work.

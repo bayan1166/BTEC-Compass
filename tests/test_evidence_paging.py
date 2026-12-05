@@ -184,12 +184,14 @@ class EvidencePagingTests(unittest.TestCase):
         self.assertIn("<strong>60</strong>", markup)
         self.assertIn("<strong>1</strong>", markup)
         self.assertEqual(json.loads(app.session_state["downloaded_json"]), payload)
-        # An unassessed item outside the first page still suppresses findings.
+        # A real unable-to-assess item is counted separately, never as missing.
         payload[-1]["evidence_status"] = "not_reviewed"
         app.session_state["payload"] = payload
         app.run()
         markup = "\n".join(m.value for m in app.markdown)
-        self.assertEqual(markup.count("<strong>—</strong>"), 3)
+        self.assertEqual(markup.count("<strong>—</strong>"), 0)
+        self.assertIn("<strong>60</strong>", markup)
+        self.assertIn("<strong>1</strong>", markup)
         self.assertEqual(json.loads(app.session_state["downloaded_json"]), payload)
 
 

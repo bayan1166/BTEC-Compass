@@ -1,2 +1,3 @@
 - [Stack choice](foundation-scope.md) — The user explicitly chose Streamlit over the initially selected React format.
 - [Bilingual Streamlit tests](streamlit-language-testing.md) — AppTest may evaluate language-dependent widget formatters outside the script context; use focused renderer harnesses.
+- [Gemini generation eligibility](gemini-eligibility.md) — Listing is not a generation check; verify structured output and model-specific thinking latency before selection.

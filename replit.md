@@ -8,7 +8,8 @@ Python/Streamlit foundation for bilingual assignment-review support. Tagline: Kn
 - The registered `artifacts/btec-compass: web` workflow launches the same root app through its Python launcher.
 - `README.md` documents the shared seven-field JSON contract and Frontend, Backend and Testing ownership.
 - Use `backend.ai_analyzer.analyze_assignment(pdf_bytes, criteria)` as the sole analysis interface.
-- Mock mode only: no real AI, official criteria, assignment answers, grades, authentication or complex database.
+- Offline mock by default; real Gemini is permitted only in an explicit input-bound consent scope. Never silently fall back to mock after real errors.
+- No official criteria, assignment answers, grades, authentication or complex database. See README for Gemini configuration, limits and privacy.
 - Arabic RTL and English are supported. Uploaded files remain session-local; Teacher is not an access-controlled role.
 - Existing pnpm/API scaffolding below is not used by the Streamlit app.
 

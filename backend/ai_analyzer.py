@@ -1,25 +1,83 @@
-"""Mock implementation only. No Gemini SDK, external requests, or grading."""
+"""Stable two-argument boundary; offline by default, explicit scoped real consent."""
+from contextlib import contextmanager
+from contextvars import ContextVar
+from hashlib import sha256
 import json
 from copy import deepcopy
 from pathlib import Path
 
 from shared.schemas import Criterion, CriterionResult, validate_criteria, validate_results
+from backend.config import configuration_identity, load_config
+from backend.errors import failure
+from backend.pdf_parser import parse_pdf
+from backend.evidence_mapper import map_evidence
+from backend.gemini_transport import generate_review, request_budget
 
 FIXTURE = Path(__file__).resolve().parents[1] / "data" / "mock_results.json"
+_authorization = ContextVar("review_authorization", default=None)
+_guidance_language = ContextVar("review_guidance_language", default="en")
+
+
+def input_identity(pdf_bytes: bytes, criteria: list[Criterion]) -> str:
+    return sha256(pdf_bytes + json.dumps(criteria, ensure_ascii=False).encode()
+                  + configuration_identity().encode()).hexdigest()
+
+
+@contextmanager
+def real_analysis(
+    pdf_bytes: bytes, criteria: list[Criterion], *, consent: bool,
+    guidance_language: str = "en",
+):
+    """Caller must show disclosure and obtain consent before entering this scope.
+
+    Authorization is context-local and bound to exact content and configuration.
+    It is reset even on failure; never set a process-wide mode for Streamlit users.
+    """
+    if consent is not True:
+        raise failure("consent")
+    if guidance_language not in ("en", "ar"):
+        raise ValueError("Guidance language must be en or ar.")
+    token = _authorization.set((input_identity(pdf_bytes, criteria), guidance_language))
+    language_token = _guidance_language.set(guidance_language)
+    try:
+        yield
+    finally:
+        _guidance_language.reset(language_token)
+        _authorization.reset(token)
 
 
 def analyze_assignment(pdf_bytes: bytes, criteria: list[Criterion]) -> list[CriterionResult]:
-    """Return one mock result per supplied criterion, preserving IDs and order.
+    """Return contract v1. Real calls require the disclosed real_analysis scope.
 
-    pdf_bytes must be non-empty PDF-like bytes. Only the header is checked;
-    neither text extraction nor evidence assessment happens in this version.
+    Outside that scope only the offline canonical fixture and PDF header are used.
+    No environment variable silently switches existing callers to network analysis.
     """
     if not isinstance(pdf_bytes, bytes) or not pdf_bytes:
         raise ValueError("Provide non-empty PDF bytes.")
     if not pdf_bytes.lstrip().startswith(b"%PDF-"):
         raise ValueError("The file must have a PDF header.")
     validate_criteria(criteria)
-    template = json.loads(FIXTURE.read_text(encoding="utf-8"))[0]
+    if _authorization.get() is not None:
+        if _authorization.get() != (input_identity(pdf_bytes, criteria), _guidance_language.get()):
+            raise failure("consent")
+        config = load_config(require_model=True)
+        # Bound criteria before PDF work or external calls, without truncation.
+        if len(json.dumps(criteria, ensure_ascii=False).encode()) > config.max_input_bytes:
+            raise failure("limit")
+        pages = parse_pdf(pdf_bytes)
+        contents = json.dumps({
+            "preferred_guidance_language": _guidance_language.get(),
+            "criteria": criteria, "source_pages": pages,
+        }, ensure_ascii=False)
+        if request_budget(contents) > config.max_input_bytes:
+            raise failure("limit")
+        return map_evidence(pages, criteria, generate_review(contents, config))
+    fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    validate_results(fixture)
+    if any(row["evidence_status"] != "mock_only" or row["evidence_excerpts"]
+           or row["page_references"] for row in fixture):
+        raise ValueError("The offline fixture must contain only uncited mock results.")
+    template = fixture[0]
     results = []
     for criterion in criteria:
         result = deepcopy(template)

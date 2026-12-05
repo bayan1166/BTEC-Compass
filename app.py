@@ -5,8 +5,10 @@ import streamlit as st
 
 from frontend import home, student, teacher
 from frontend.components import text
+from frontend.components import refresh_analysis_config
 
 st.set_page_config(page_title="BTEC Compass | Team Zenith", layout="wide")
+refresh_analysis_config()
 
 with st.sidebar:
     st.title("BTEC Compass")
@@ -22,7 +24,7 @@ with st.sidebar:
             "teacher": text("Teacher", "المعلم"),
         }[value],
     )
-    st.info(text("Foundation • Mock mode only", "نسخة أولية • بيانات تجريبية فقط"))
+    st.info(text("Offline mock or consented Gemini review", "تجربة دون اتصال أو مراجعة Gemini بموافقة"))
     st.caption(text(
         "No accounts. Student and Teacher are views, not access roles.",
         "لا توجد حسابات. الطالب والمعلم واجهتان وليستا صلاحيات وصول.",
