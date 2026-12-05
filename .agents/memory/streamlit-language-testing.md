@@ -17,6 +17,16 @@ and reset behavior. Do not change working navigation merely to satisfy a test
 runner's out-of-context formatter evaluation.
 
 Freeze translated option labels inside the script context when a focused harness
-needs to exercise those widgets. AppTest also lacks a native file-upload control;
-an injected real in-memory UploadedFile checks application state handling, not
-browser upload transport.
+needs to exercise those widgets.
+
+Streamlit 1.68 AppTest supports file-uploader `set_value()` and `clear()`. It
+copies existing UploadedFile bytes via `getvalue()` while registering uploads.
+Do not interpret those harness reads as application reads.
+
+**Why:** Earlier AppTest versions lacked upload controls; relying on that
+assumption now misses callback coverage, while counting all `getvalue()` calls
+can falsely report that the page read a rejected upload.
+
+**How to apply:** Use uploader state changes for callbacks and retries. To prove
+that page validation avoids reading rejected files, inject an in-memory upload
+at the uploader return boundary. Neither approach tests browser upload transport.

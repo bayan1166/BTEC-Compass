@@ -7,6 +7,11 @@ from frontend.components import (
     render_results, session_reset_controls, stepper, text, valid_results,
 )
 
+# Streamlit's uploader measures MB as 1024 * 1024 bytes. Keep this small for
+# session-local mock reviews; the shared analyzer contract remains unchanged.
+PDF_UPLOAD_LIMIT_MB = 10
+PDF_UPLOAD_LIMIT_BYTES = PDF_UPLOAD_LIMIT_MB * 1024 * 1024
+
 
 def render() -> None:
     page_header(
@@ -31,22 +36,37 @@ def render() -> None:
             uploaded = st.file_uploader(
                 text("Assignment PDF", "ملف الواجب PDF"), type=["pdf"],
                 key=assignment_upload_key(), on_change=clear_review,
+                max_upload_size=PDF_UPLOAD_LIMIT_MB,
             )
             st.caption(text(
-                "Drag a PDF into the dashed zone or use the upload button. Contents are never read.",
-                "اسحب ملف PDF إلى المنطقة المنقطة أو استخدم زر الرفع. لن يُقرأ المحتوى.",
+                f"PDF limit: {PDF_UPLOAD_LIMIT_MB} MB per file (10,485,760 bytes), including the limit. "
+                "If a file is too large, remove it if shown, compress it or re-export a smaller PDF, "
+                "then select it again. Your entered criteria stay here. Only the PDF header is checked.",
+                f"الحد الأقصى لملف PDF: ‏{PDF_UPLOAD_LIMIT_MB} ميغابايت (10,485,760 بايت)، ويُقبل الحجم المساوي للحد. "
+                "إذا كان الملف كبيراً جداً، فأزله إن ظهر، واضغطه أو أعد تصديره بحجم أصغر، "
+                "ثم اختره مجدداً. تبقى معاييرك المُدخلة هنا. يُفحص ترويس PDF فقط.",
             ))
             pdf_bytes = None
             pdf_error = None
             if uploaded is not None:
                 try:
-                    pdf_bytes = uploaded.getvalue()
-                    if not pdf_bytes:
-                        pdf_error = text("This file is empty. Select a non-empty PDF.",
-                                         "هذا الملف فارغ. اختر ملف PDF غير فارغ.")
-                    elif not pdf_bytes.lstrip().startswith(b"%PDF-"):
-                        pdf_error = text("No PDF header found. Export your document as PDF and select it again.",
-                                         "لم يُعثر على ترويس PDF. صدّر المستند بصيغة PDF واختره مجدداً.")
+                    # Check metadata before materializing bytes, including for
+                    # an oversized upload retained from an older session.
+                    if uploaded.size > PDF_UPLOAD_LIMIT_BYTES:
+                        pdf_error = text(
+                            f"This PDF exceeds the {PDF_UPLOAD_LIMIT_MB} MB limit. Remove it, compress it "
+                            "or re-export a smaller PDF, then select it again. Your entered criteria stay here.",
+                            f"يتجاوز ملف PDF الحد الأقصى البالغ {PDF_UPLOAD_LIMIT_MB} ميغابايت. أزله واضغطه "
+                            "أو أعد تصديره بحجم أصغر، ثم اختره مجدداً. تبقى معاييرك المُدخلة هنا.",
+                        )
+                    else:
+                        pdf_bytes = uploaded.getvalue()
+                        if not pdf_bytes:
+                            pdf_error = text("This file is empty. Select a non-empty PDF.",
+                                             "هذا الملف فارغ. اختر ملف PDF غير فارغ.")
+                        elif not pdf_bytes.lstrip().startswith(b"%PDF-"):
+                            pdf_error = text("No PDF header found. Export your document as PDF and select it again.",
+                                             "لم يُعثر على ترويس PDF. صدّر المستند بصيغة PDF واختره مجدداً.")
                 except Exception:
                     pdf_error = text("The file could not be read. Remove it and select it again.",
                                      "تعذرت قراءة الملف. أزله واختره مجدداً.")

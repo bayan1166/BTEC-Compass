@@ -675,7 +675,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "pymupdf", specifier = ">=1.24,<2" },
-    { name = "streamlit", specifier = ">=1.40,<2" },
+    { name = "streamlit", specifier = ">=1.68,<2" },
 ]
 
 [[package]]

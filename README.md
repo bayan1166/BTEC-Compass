@@ -167,3 +167,33 @@ does not save assignments to disk or send them to third parties. Results can be
 downloaded explicitly. Browser sessions do not share submissions; refreshing or
 disconnecting can lose work. Changing an input removes its previous review.
 Do not use the unauthenticated demo for confidential student records.
+
+### PDF upload limit / الحد الأقصى لرفع PDF
+
+Student accepts a single PDF up to **10 MB (10,485,760 bytes), inclusive**.
+`frontend/student.py` sets the uploader's supported `max_upload_size` option
+instead of using Streamlit's default large-upload limit. Streamlit 1.68 or later
+is required for the supported uploader API used here. A defensive size check
+also rejects oversized session uploads **before** calling `getvalue()` or the
+shared analyzer. This is a per-file cap, not a server-wide memory quota.
+Uploads remain in memory; no disk storage or external services are added.
+The analyzer still receives `analyze_assignment(pdf_bytes, criteria)` unchanged,
+and mock mode still checks only the PDF header, not document contents.
+
+If a PDF is too large, remove it if shown, compress it or re-export a smaller PDF,
+then select it again. Entered criteria are retained, so retrying does not require
+resetting the session. The same limit and recovery instructions appear in both
+English and Arabic beside the uploader, including when Streamlit rejects a file
+before Python receives it.
+
+تقبل واجهة الطالب ملف PDF واحداً بحجم **10 ميغابايت (10,485,760 بايت) أو أقل**.
+إذا تجاوز الملف الحد، فأزله إن ظهر، واضغطه أو أعد تصديره بحجم أصغر، ثم اختره مجدداً.
+تبقى المعايير المُدخلة محفوظة في الجلسة ولا يلزم إعادة ضبطها للمحاولة من جديد.
+تبقى الملفات في ذاكرة الجلسة فقط؛ لا تُحفظ على القرص ولا تُرسل إلى خدمة خارجية.
+لا يتغير عقد المحلل المشترك، ويظل الوضع التجريبي مقتصراً على فحص ترويس PDF.
+
+Run `python -m unittest discover -s tests` for the upload boundary, bilingual
+recovery, retry and existing session regressions. Upload tests use in-memory
+`UploadedFile` objects and inspect the real uploader's configured limit;
+Streamlit AppTest exercises uploader state changes but not the browser's file
+picker or transport.
