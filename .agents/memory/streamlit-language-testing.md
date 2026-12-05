@@ -15,3 +15,8 @@ in the app itself.
 **How to apply:** Use focused renderer checks for translated controls, filtering,
 and reset behavior. Do not change working navigation merely to satisfy a test
 runner's out-of-context formatter evaluation.
+
+Freeze translated option labels inside the script context when a focused harness
+needs to exercise those widgets. AppTest also lacks a native file-upload control;
+an injected real in-memory UploadedFile checks application state handling, not
+browser upload transport.

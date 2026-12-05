@@ -85,9 +85,66 @@ def clear_review() -> None:
     st.session_state.pop("review_input", None)
 
 
+def assignment_upload_key() -> str:
+    """A fresh widget identity prevents a cleared upload from reappearing."""
+    generation = st.session_state.get("session_reset_generation", 0)
+    return f"assignment_pdf_{generation}" if generation else "assignment_pdf"
+
+
+def _request_reset() -> None:
+    st.session_state["session_reset_pending"] = True
+
+
+def _cancel_reset() -> None:
+    st.session_state.pop("session_reset_pending", None)
+
+
+def reset_session() -> None:
+    """Confirmation callback: clear only this session's work, before rendering."""
+    st.session_state.pop(assignment_upload_key(), None)
+    st.session_state.pop("criteria_input", None)
+    clear_review()
+    # File uploader values cannot be assigned through session_state. Rotate its
+    # key instead so Streamlit cannot restore the previous widget's upload.
+    st.session_state["session_reset_generation"] = (
+        st.session_state.get("session_reset_generation", 0) + 1
+    )
+    _cancel_reset()
+    st.session_state["session_reset_done"] = True
+
+
+def session_reset_controls() -> None:
+    """The same two-step, session-local reset in Student and Teacher."""
+    if st.session_state.pop("session_reset_done", False):
+        st.success(text(
+            "Session reset. The uploaded PDF, entered criteria and generated session review have been cleared.",
+            "أُعيد ضبط الجلسة. أُزيل ملف PDF المرفوع والمعايير المُدخلة والمراجعة المُنشأة في الجلسة.",
+        ))
+    if st.session_state.get("session_reset_pending"):
+        st.warning(text(
+            "Reset this session? This removes the uploaded in-memory PDF, entered criteria and generated "
+            "session review from both Student and Teacher. This cannot be undone. "
+            "The developer fixture is not changed. Only this browser session is affected—not other "
+            "sessions, server-wide data or files already downloaded. This is not sign-out or secure deletion.",
+            "هل تريد إعادة ضبط هذه الجلسة؟ سيُزال ملف PDF المرفوع في الذاكرة والمعايير المُدخلة "
+            "والمراجعة المُنشأة في الجلسة من واجهتي الطالب والمعلم. لا يمكن التراجع عن ذلك. "
+            "لن يتغير نموذج المطور. تتأثر جلسة المتصفح هذه فقط، وليس الجلسات الأخرى أو بيانات الخادم "
+            "بأكملها أو الملفات المنزّلة سابقاً. هذا ليس تسجيل خروج أو حذفاً آمناً.",
+        ))
+        confirm, cancel = st.columns(2)
+        with confirm:
+            st.button(text("Confirm reset session", "تأكيد إعادة ضبط الجلسة"),
+                      key="confirm_session_reset", on_click=reset_session)
+        with cancel:
+            st.button(text("Cancel", "إلغاء"), key="cancel_session_reset", on_click=_cancel_reset)
+    else:
+        st.button(text("Reset session", "إعادة ضبط الجلسة"), key="request_session_reset",
+                  icon=":material/restart_alt:", on_click=_request_reset)
+
+
 def retain_inputs() -> None:
     """Keep session widgets alive while their Student screen is not rendered."""
-    for key in ("assignment_pdf", "criteria_input"):
+    for key in (assignment_upload_key(), "criteria_input"):
         if key in st.session_state:
             st.session_state[key] = st.session_state[key]
 

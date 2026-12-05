@@ -3,8 +3,8 @@ import streamlit as st
 
 from backend.ai_analyzer import analyze_assignment
 from frontend.components import (
-    clear_review, empty_state, literal, page_header, readiness, render_results, stepper, text,
-    valid_results,
+    assignment_upload_key, clear_review, empty_state, literal, page_header, readiness,
+    render_results, session_reset_controls, stepper, text, valid_results,
 )
 
 
@@ -16,6 +16,7 @@ def render() -> None:
              "واجبك ومعاييرك، ضمن خطوات أوضح للمراجعة."),
         "school",
     )
+    session_reset_controls()
     _step_slot = st.empty()
     st.info(text(
         "Mock mode: only the PDF header is checked. No text is extracted, no evidence is assessed, "
@@ -29,7 +30,7 @@ def render() -> None:
             st.subheader(text("01 / Select your PDF", "01 / اختر ملف PDF"), icon=":material/upload_file:")
             uploaded = st.file_uploader(
                 text("Assignment PDF", "ملف الواجب PDF"), type=["pdf"],
-                key="assignment_pdf", on_change=clear_review,
+                key=assignment_upload_key(), on_change=clear_review,
             )
             st.caption(text(
                 "Drag a PDF into the dashed zone or use the upload button. Contents are never read.",

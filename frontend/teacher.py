@@ -4,7 +4,9 @@ from pathlib import Path
 
 import streamlit as st
 
-from frontend.components import empty_state, page_header, render_results, retain_inputs, text
+from frontend.components import (
+    empty_state, page_header, render_results, retain_inputs, session_reset_controls, text,
+)
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
@@ -18,6 +20,7 @@ def render() -> None:
              "تنسيق موحد للأدلة. تحقق دائماً من مصدر المراجعة."),
         "fact_check",
     )
+    session_reset_controls()
     st.info(text(
         "This view is not access-controlled. Student and Teacher are views, not protected roles. "
         "Only this browser session's mock review or a developer fixture is available—not another student's work.",
