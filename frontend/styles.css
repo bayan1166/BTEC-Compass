@@ -1,0 +1,15 @@
+/* Accessibility/localization only: retain native Streamlit styling. */
+[data-testid="stMain"],
+[data-testid="stSidebar"] {
+    direction: __DIRECTION__;
+    text-align: start;
+}
+[data-testid="stTextArea"] textarea,
+[data-testid="stTextInput"] input {
+    direction: __DIRECTION__;
+    text-align: start;
+}
+pre, code {
+    direction: ltr;
+    text-align: left;
+}

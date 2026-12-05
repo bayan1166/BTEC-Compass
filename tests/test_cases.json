@@ -1,0 +1,24 @@
+{
+  "contract_version": "1",
+  "notice": "Developer test cases only. These are not BTEC assessment criteria.",
+  "cases": [
+    {"id": "mock-contract", "input": {"pdf_bytes": "%PDF-1.4\nplaceholder", "criteria": [{"criterion_id": "TEST-001", "criterion_description": "Developer contract-test description."}]}, "expected": {"result_count": 1, "evidence_status": "mock_only", "evidence_excerpts": [], "page_references": []}},
+    {"id": "empty-pdf", "input": {"pdf_bytes": "", "criteria": [{"criterion_id": "TEST-001", "criterion_description": "Developer contract-test description."}]}, "expected_error": "ValueError"},
+    {"id": "non-pdf", "input": {"pdf_bytes": "plain text", "criteria": [{"criterion_id": "TEST-001", "criterion_description": "Developer contract-test description."}]}, "expected_error": "ValueError"},
+    {"id": "empty-criteria", "input": {"pdf_bytes": "%PDF-1.4\nplaceholder", "criteria": []}, "expected_error": "ValueError"},
+    {"id": "blank-description", "input": {"pdf_bytes": "%PDF-1.4\nplaceholder", "criteria": [{"criterion_id": "TEST-001", "criterion_description": " "}]}, "expected_error": "ValueError"},
+    {"id": "duplicate-ids", "input": {"pdf_bytes": "%PDF-1.4\nplaceholder", "criteria": [{"criterion_id": "TEST-001", "criterion_description": "Developer fixture A."}, {"criterion_id": "TEST-001", "criterion_description": "Developer fixture B."}]}, "expected_error": "ValueError"},
+    {"id": "arabic-input", "input": {"pdf_bytes": "%PDF-1.4\nplaceholder", "criteria": [{"criterion_id": "TEST-AR", "criterion_description": "وصف لاختبار الواجهة فقط وليس معياراً رسمياً."}]}, "expected": {"result_count": 1, "evidence_status": "mock_only", "evidence_excerpts": [], "page_references": []}},
+    {"id": "multiple-criteria", "input": {"pdf_bytes": "%PDF-1.4\nplaceholder", "criteria": [{"criterion_id": "TEST-002", "criterion_description": "Developer fixture A."}, {"criterion_id": "TEST-001", "criterion_description": "Developer fixture B."}]}, "expected": {"result_count": 2, "evidence_status": "mock_only", "evidence_excerpts": [], "page_references": []}}
+  ],
+  "manual_checks": [
+    "Home, Student and Teacher navigation works in English and Arabic.",
+    "Arabic text and inputs use RTL; JSON retains LTR.",
+    "Student requires a PDF and at least one criterion.",
+    "Editing either review input clears stale results.",
+    "Teacher session view is empty before a Student review.",
+    "Teacher can load the clearly labeled developer fixture.",
+    "Student and Teacher downloads use the same seven-field JSON contract.",
+    "All results are labeled mock and contain no invented excerpts, page numbers, answers or grades."
+  ]
+}

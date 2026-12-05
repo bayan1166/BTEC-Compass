@@ -1,6 +1,16 @@
-# [Project name]
+# BTEC Compass — Team Zenith
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Python/Streamlit foundation for bilingual assignment-review support. Tagline: Know your progress before you submit.
+
+## BTEC Compass foundation
+
+- Run `python -m streamlit run app.py --server.address 0.0.0.0 --server.port 8000` locally.
+- The registered `artifacts/btec-compass: web` workflow launches the same root app through its Python launcher.
+- `README.md` documents the shared seven-field JSON contract and Frontend, Backend and Testing ownership.
+- Use `backend.ai_analyzer.analyze_assignment(pdf_bytes, criteria)` as the sole analysis interface.
+- Mock mode only: no real AI, official criteria, assignment answers, grades, authentication or complex database.
+- Arabic RTL and English are supported. Uploaded files remain session-local; Teacher is not an access-controlled role.
+- Existing pnpm/API scaffolding below is not used by the Streamlit app.
 
 ## Run & Operate
 

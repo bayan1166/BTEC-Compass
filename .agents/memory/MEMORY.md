@@ -1,0 +1,1 @@
+- [Stack choice](foundation-scope.md) — The user explicitly chose Streamlit over the initially selected React format.

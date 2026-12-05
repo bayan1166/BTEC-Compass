@@ -1,0 +1,15 @@
+[
+  {
+    "criterion_id": "DEMO-ONLY",
+    "criterion_description": "Developer placeholder — not an official assessment criterion.",
+    "evidence_status": "mock_only",
+    "evidence_excerpts": [],
+    "page_references": [],
+    "missing_requirements": [
+      "Missing requirements have not been determined; the assignment has not been reviewed."
+    ],
+    "improvement_suggestions": [
+      "Manually review the supplied criterion and link it to relevant evidence from your own work."
+    ]
+  }
+]

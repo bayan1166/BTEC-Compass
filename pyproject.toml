@@ -1,0 +1,19 @@
+[project]
+name = "repl-nix-workspace"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Bayan Marashdeh", email = "160965454+bayan1166@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "pymupdf>=1.24,<2",
+    "streamlit>=1.40,<2",
+]
+
+[project.scripts]
+repl-nix-workspace = "repl_nix_workspace:main"
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
