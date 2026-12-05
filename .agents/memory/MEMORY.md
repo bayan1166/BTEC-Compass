@@ -1,1 +1,2 @@
 - [Stack choice](foundation-scope.md) — The user explicitly chose Streamlit over the initially selected React format.
+- [Bilingual Streamlit tests](streamlit-language-testing.md) — AppTest may evaluate language-dependent widget formatters outside the script context; use focused renderer harnesses.

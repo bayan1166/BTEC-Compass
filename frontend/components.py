@@ -157,6 +157,30 @@ def render_entries(title: str, values: list[str], empty: str, translate: bool) -
         literal(guidance(value) if translate else value)
 
 
+def matching_criteria(results: list[dict], query: str) -> list[tuple[int, dict]]:
+    """Match literal substrings without changing source text, order or numbering."""
+    needle = query.strip().casefold()
+    return [
+        (index, result)
+        for index, result in enumerate(results, 1)
+        if needle in result["criterion_id"].casefold()
+        or needle in result["criterion_description"].casefold()
+    ]
+
+
+def reset_criterion_search(key: str) -> None:
+    """Clear the search widget before Streamlit renders it again."""
+    st.session_state[key] = ""
+
+
+def no_matching_criteria() -> None:
+    empty_state(
+        text("No matching criteria", "لا توجد معايير مطابقة"),
+        text("Try another description or local ID, or use Reset search to show all criteria.",
+             "جرّب وصفاً أو معرّفاً محلياً آخر، أو استخدم إعادة ضبط البحث لعرض جميع المعايير."),
+    )
+
+
 def render_results(results: list[dict], download_key: str) -> None:
     if not valid_results(results):
         return
@@ -197,6 +221,32 @@ def render_results(results: list[dict], download_key: str) -> None:
         "Evidence coverage is hidden: no real analysis is connected. Coverage would never be a grade.",
         "تغطية الأدلة مخفية: لا يوجد تحليل حقيقي موصول. والتغطية لن تكون درجة بأي حال.",
     ))
+    search_key = f"{download_key}_criterion_search"
+    query = st.text_input(
+        text("Search criteria by description or local ID", "ابحث في المعايير حسب الوصف أو المعرّف المحلي"),
+        key=search_key,
+        help=text(
+            "Matches text in either language, ignoring letter case. Press Enter to apply. "
+            "Both tabs use this search; summaries and JSON downloads always include all criteria.",
+            "يطابق النص بأي من اللغتين دون تمييز حالة الأحرف. اضغط Enter للتطبيق. "
+            "يُطبَّق البحث على علامتي التبويب؛ وتشمل الملخصات وتنزيلات JSON جميع المعايير دائماً.",
+        ),
+    )
+    st.button(
+        text("Reset search", "إعادة ضبط البحث"),
+        key=f"{search_key}_reset",
+        on_click=reset_criterion_search,
+        args=(search_key,),
+        disabled=not query,
+    )
+    visible_results = matching_criteria(results, query)
+    navigation_count = text(
+        f"Navigation only: {len(visible_results)} of {len(results)} criteria shown. "
+        "Search matches are not evidence coverage or assessment results.",
+        f"للتنقل فقط: عرض {len(visible_results)} من {len(results)} من المعايير. "
+        "مطابقات البحث ليست تغطية للأدلة أو نتائج تقييم.",
+    )
+    _html(f'<p role="status" aria-live="polite" aria-atomic="true">{escape(navigation_count)}</p>')
     overview, details = st.tabs([
         text("Overview", "نظرة عامة"), text("Criterion details", "تفاصيل المعايير"),
     ])
@@ -207,19 +257,24 @@ def render_results(results: list[dict], download_key: str) -> None:
             '<tr><td><bdi class="compass-id" dir="ltr">' + escape(r["criterion_id"])
             + '</bdi></td><td dir="auto">' + escape(r["criterion_description"]) + "</td><td>"
             + status_pill(r["evidence_status"]) + "</td></tr>"
-            for r in results
+            for _, r in visible_results
         )
-        _html('<div class="compass-table-scroll" tabindex="0" role="region" aria-label="'
-              + escape(text("Criteria overview", "نظرة عامة على المعايير")) + '"><table class="compass-table">'
-              "<thead><tr>" + "".join(f'<th scope="col">{escape(h)}</th>' for h in headers)
-              + "</tr></thead><tbody>" + rows + "</tbody></table></div>")
+        if visible_results:
+            _html('<div class="compass-table-scroll" tabindex="0" role="region" aria-label="'
+                  + escape(text("Criteria overview", "نظرة عامة على المعايير")) + '"><table class="compass-table">'
+                  "<thead><tr>" + "".join(f'<th scope="col">{escape(h)}</th>' for h in headers)
+                  + "</tr></thead><tbody>" + rows + "</tbody></table></div>")
+        else:
+            no_matching_criteria()
     with details:
         st.caption(text("Expand a criterion to inspect every supplied entry.",
                         "وسّع معياراً لاستعراض جميع البنود المُدخلة."))
-        for index, result in enumerate(results, 1):
+        if not visible_results:
+            no_matching_criteria()
+        for index, result in visible_results:
             # Isolate local IDs from the surrounding Arabic expander label.
             title = text(f"Criterion {index}", f"المعيار {index}") + " · \u2066" + result["criterion_id"] + "\u2069"
-            with st.expander(title, expanded=len(results) == 1, icon=":material/rule:"):
+            with st.expander(title, expanded=len(visible_results) == 1, icon=":material/rule:"):
                 _html(f'<div class="compass-detail-head"><bdi class="compass-id" dir="ltr">'
                       f'{escape(result["criterion_id"])}</bdi>{status_pill(result["evidence_status"])}</div>')
                 literal(result["criterion_description"])
@@ -250,6 +305,8 @@ def render_results(results: list[dict], download_key: str) -> None:
         icon=":material/download:",
     )
     st.caption(text(
-        "Downloads contain the original seven-field payload. Display translations do not change the JSON.",
-        "يتضمن التنزيل البيانات الأصلية ذات الحقول السبعة. ترجمات العرض لا تغيّر JSON.",
+        "Downloads contain all criteria in the original seven-field payload, regardless of search. "
+        "Display translations do not change the JSON.",
+        "يتضمن التنزيل جميع المعايير بالبيانات الأصلية ذات الحقول السبعة بغض النظر عن البحث. "
+        "ترجمات العرض لا تغيّر JSON.",
     ))
