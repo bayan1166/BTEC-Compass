@@ -3,3 +3,4 @@
 - [Gemini generation eligibility](gemini-eligibility.md) — Listing is not a generation check; verify structured output and model-specific thinking latency before selection.
 - [Streamlit native auth](streamlit-native-auth.md) — Verify auth settings through the actual CLI; synthetic identities do not validate provider redirects or cookies.
 - [Hackathon purpose](hackathon-purpose.md) — The entry targets Challenge 1: understanding criteria and independent pre-submission review.
+- [PDF rendering constraints](pdf-rendering-constraints.md) — Verify Arabic mappings, mixed-script RTL and complete pagination; MuPDF can silently clip padded text blocks.

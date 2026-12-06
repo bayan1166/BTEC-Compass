@@ -5,12 +5,14 @@ import pymupdf
 
 from backend.config import load_config
 from backend.errors import ReviewError, failure
+from backend.pdf_runtime import serialized_pdf
 
 class ParsedPage(TypedDict):
     page_number: int
     text: str
 
 
+@serialized_pdf
 def parse_pdf(pdf_bytes: bytes) -> list[ParsedPage]:
     """Retain blank pages; reject any image/vector-only or mixed visual content.
 

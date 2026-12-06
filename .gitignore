@@ -62,3 +62,4 @@ __pycache__/
 .streamlit/oidc.generated.toml
 .streamlit/oidc.generated.tmp
 .streamlit/secrets.toml
+/generated-artifacts/

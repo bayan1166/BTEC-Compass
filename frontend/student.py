@@ -1,5 +1,6 @@
 """Session-local inputs, explicit offline/real modes, and content-bound consent."""
 from hashlib import sha256
+from datetime import datetime, timezone
 import streamlit as st
 
 from backend.ai_analyzer import analyze_assignment, real_analysis
@@ -263,6 +264,7 @@ def render() -> None:
                         st.session_state["review_results"] = results
                         st.session_state["review_input"] = current_input
                         st.session_state["review_mode"] = mode
+                        st.session_state["review_created_at"] = datetime.now(timezone.utc)
                         if is_real:
                             st.session_state["review_guidance_language"] = guidance_language
                     st.session_state.pop("analysis_pending", None)
@@ -301,6 +303,12 @@ def render() -> None:
         render_results(st.session_state["review_results"], "student_download",
                        st.session_state.get("review_guidance_language"),
                        export_data=lambda: checked_bytes(access, snapshot))
+        from frontend.pdf_download import render_current_pdf
+        render_current_pdf(
+            access, st.session_state["review_results"], mode=st.session_state["review_mode"],
+            guidance_language=st.session_state.get("review_guidance_language"),
+            reviewed_at=st.session_state.get("review_created_at"),
+        )
         from frontend.history import save_current
         save_current()
     else:

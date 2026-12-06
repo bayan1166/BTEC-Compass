@@ -92,6 +92,8 @@ def render():
         if row["mode"] == "mock" else text("Gemini · guidance, not a grade", "Gemini · إرشادات وليست درجة")))
     render_results(row["payload"], f"history_{selected}", row["guidance_language"],
                    export_data=lambda: reviews.export(access, selected))
+    from frontend.pdf_download import render_saved_pdf
+    render_saved_pdf(access, selected, role="student")
     st.subheader(text("Share with linked teachers", "مشاركة مع المعلمين المرتبطين"))
     linked = [str(t["id"]) for t in reviews.teachers(access)]
     st.caption(text("Teacher account IDs are provided by your operator. No public account directory is available.",

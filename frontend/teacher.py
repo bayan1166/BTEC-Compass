@@ -39,6 +39,8 @@ def render():
         st.caption(text("Returned · ", "أُعيدت · ") + row["returned_at"].isoformat() + " UTC")
     render_results(row["payload"], f"teacher_{selected}", row["guidance_language"],
                    export_data=lambda: feedback.export(access, selected))
+    from frontend.pdf_download import render_saved_pdf
+    render_saved_pdf(access, selected, role="teacher")
     st.subheader(text("Separate teacher feedback", "ملاحظات مستقلة للمعلم"))
     st.info(text("AI guidance above is immutable and is not a grade. Drafts are private to you. "
                  "Only Return feedback sends the written feedback to this student.",

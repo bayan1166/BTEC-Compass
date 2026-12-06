@@ -240,6 +240,67 @@ Content: `data/command_words.json`; validation and matching:
 `backend/command_words.py`; page: `frontend/criteria_guide.py`; criteria-side
 help: `frontend/command_help.py`; coverage: `tests/test_command_words.py`.
 
+## Downloadable evidence review PDF
+
+Current Student results, owned saved reviews and authorized Teacher submissions
+have a **Download PDF Report** button. Open its report options, choose English or
+Arabic, enter an assignment title for an unsaved current review, then download.
+Saved/shared reports use the immutable saved title. PDF preparation does not
+submit work, change feedback, save a review or request Gemini.
+
+Reports use the existing navy/teal identity, BTEC Compass / Team Zenith branding,
+original criteria and quotation text, original page references, the four
+evidence-state counts, existing AI/mock guidance and general command-word
+learning help. They include explicit educational/not-official/not-a-grade
+disclaimers. Mock entries remain unassessed, never verified evidence. Full
+criteria are exported regardless of the evidence map's current search/page.
+JSON downloads remain unchanged and directly available.
+
+**Privacy and authorization:** returned teacher feedback is excluded by default.
+For saved/shared reports the user must explicitly tick the inclusion option.
+Students can include only feedback currently returned by active authorized
+teachers; a teacher can include only their own returned feedback on the selected
+authorized submission. Private drafts, account identifiers, PDFs, filenames and
+learning-checklist ticks are never added. Source quotations can themselves
+contain personal information: inspect a downloaded copy before sharing it.
+Already downloaded copies cannot be recalled.
+
+The deferred download reads a fresh authorized snapshot at the actual request,
+not an old UI row. Scope and returned-feedback visibility are checked again
+after layout; revocation, deletion or a changed returned snapshot prevents
+release. Current unsaved exports also recheck the live Student role/session.
+Generation is in memory, with no application PDF cache, saved PDF files or
+external PDF service. Current-report options/timestamps clear with review-input
+invalidation; account clearing removes all local report options.
+
+**Dates/language:** current results record their review timestamp after successful
+analysis. Older unsaved sessions without that timestamp say “Not recorded”.
+Saved/shared reports label the immutable snapshot's saved date, not a fabricated
+analysis date. All dates are UTC. Report headings/local guidance use the selected
+language; original teacher/AI/returned-feedback text is not machine translated.
+
+PyMuPDF Story supplies Arabic shaping and pagination using bundled, licensed
+DejaVu Sans regular/bold fonts in `assets/fonts/` (license included); no operating
+system font or font download is needed. RTL paragraphs and the summary are
+laid out appropriately; mixed Latin/Arabic text retains its base direction.
+Long unbroken tokens gain invisible line-break opportunities rather than
+clipping or truncation. For exact machine-readable source text use JSON.
+Every page has branding and “Page X of Y” numbering. Native MuPDF parsing and
+report rendering are serialized to avoid concurrent access to its native
+resources; extraction limits and analysis behavior are unchanged.
+
+PDF-only limits are 3,000,000 UTF-8 bytes of source report data, 5,000,000 bytes
+of generated layout HTML and 250 pages. Oversized or incomplete layouts fail
+explicitly without a partial download; the complete JSON export remains available.
+
+Implementation: `backend/pdf_report.py`, `backend/pdf_layout.py`,
+`backend/report_exports.py`, `backend/pdf_runtime.py`,
+`frontend/pdf_download.py`. Regression tests:
+`tests/test_pdf_report.py`, `tests/test_pdf_authorization.py`,
+`tests/test_pdf_download_ui.py`. Generate **fictional** visual samples with
+`python tests/generate_report_samples.py`; generated PDFs/PNGs live in ignored
+`generated-artifacts/pdf-reports/`, not in Git or deployment images.
+
 ## PDF extraction and limitations
 
 PyMuPDF opens and closes the PDF **in memory**. Empty, header-only, non-PDF,

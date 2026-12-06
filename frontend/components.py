@@ -90,6 +90,10 @@ def clear_review() -> None:
     st.session_state.pop("review_guidance_language", None)
     st.session_state.pop("review_mode", None)
     st.session_state.pop("_save_key", None)
+    st.session_state.pop("review_created_at", None)
+    for key in list(st.session_state):
+        if key.startswith("pdf_current_"):
+            st.session_state.pop(key, None)
 
 
 def clear_pdf_preview() -> None:
