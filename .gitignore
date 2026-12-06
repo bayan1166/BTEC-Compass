@@ -59,3 +59,6 @@ __pycache__/
 *.py[cod]
 .pythonlibs/
 .pytest_cache/
+.streamlit/oidc.generated.toml
+.streamlit/oidc.generated.tmp
+.streamlit/secrets.toml
