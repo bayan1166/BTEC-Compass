@@ -4,13 +4,17 @@ Python/Streamlit foundation for bilingual assignment-review support. Tagline: Kn
 
 ## BTEC Compass foundation
 
-- Run `python -m streamlit run app.py --server.address 0.0.0.0 --server.port 8000` locally.
+- Run `python artifacts/btec-compass/run.py`; the launcher prepares supported native OIDC settings before starting Streamlit.
 - The registered `artifacts/btec-compass: web` workflow launches the same root app through its Python launcher.
 - `README.md` documents the shared seven-field JSON contract and Frontend, Backend and Testing ownership.
 - Use `backend.ai_analyzer.analyze_assignment(pdf_bytes, criteria)` as the sole analysis interface.
 - Offline mock by default; real Gemini is permitted only in an explicit input-bound consent scope. Never silently fall back to mock after real errors.
-- No official criteria, assignment answers, grades, authentication or complex database. See README for Gemini configuration, limits and privacy.
-- Arabic RTL and English are supported. Uploaded files remain session-local; Teacher is not an access-controlled role.
+- No official criteria, assignment answers or grades. See README for Gemini configuration, limits and privacy.
+- The owner approved Streamlit native Google OIDC plus existing development PostgreSQL. No React/auth bridge or custom passwords.
+- Arabic RTL and English are supported. Uploaded PDFs and full text remain session-local. Explicit save persists immutable seven-field review snapshots, never PDFs or filenames.
+- All new accounts are students. Teacher roles and student–teacher links are operator-only; see `docs/security-workflow.md`.
+- Keep identity anchored to provider-verified issuer/subject and live DB roles/revocable sessions, not user-selected role or session state.
+- The generated `.streamlit/oidc.generated.toml` contains secrets: ignored, 0600, startup-generated only. Never commit it.
 - Existing pnpm/API scaffolding below is not used by the Streamlit app.
 
 ## Run & Operate

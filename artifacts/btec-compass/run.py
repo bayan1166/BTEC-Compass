@@ -3,10 +3,14 @@ import os
 from pathlib import Path
 import sys
 
-from streamlit.web import cli
-
 root = Path(__file__).resolve().parents[2]
 os.chdir(root)
+sys.path.insert(0, str(root))
+from backend.oidc_config import prepare
+
+prepare(root)
+# Import only after supported secrets-file configuration has been bridged.
+from streamlit.web import cli
 sys.argv = [
     "streamlit", "run", str(root / "app.py"),
     "--server.address", "0.0.0.0",

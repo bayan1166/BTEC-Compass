@@ -126,7 +126,7 @@ class BilingualGuidanceTests(unittest.TestCase):
             self.assertTrue(app.checkbox(key="analysis_consent").value)
             self.assertTrue(any("English" in c.value for c in app.caption))
             self.assertTrue(any("تغيير لغة الواجهة لا يرسل طلباً" in i.value for i in app.info))
-            app.sidebar.radio[0].set_value("teacher").run()
+            app.sidebar.radio[0].set_value("evidence").run()
             self.assertTrue(any("English" in c.value for c in app.caption))
             app.sidebar.radio[0].set_value("student").run()
             generate(app)

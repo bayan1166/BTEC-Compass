@@ -88,6 +88,8 @@ def clear_review() -> None:
     st.session_state.pop("review_input", None)
     st.session_state.pop("analysis_pending", None)
     st.session_state.pop("review_guidance_language", None)
+    st.session_state.pop("review_mode", None)
+    st.session_state.pop("_save_key", None)
 
 
 def invalidate_analysis() -> None:
@@ -144,12 +146,12 @@ def session_reset_controls() -> None:
     if st.session_state.get("session_reset_pending"):
         st.warning(text(
             "Reset this session? This removes the uploaded in-memory PDF, entered criteria and generated "
-            "session review from both Student and Teacher. This cannot be undone. "
-            "The developer fixture is not changed. Only this browser session is affected—not other "
+            "session review. This cannot be undone. "
+            "Saved history and shared reviews are not changed. Only this browser session is affected—not other "
             "sessions, server-wide data or files already downloaded. This is not sign-out or secure deletion.",
             "هل تريد إعادة ضبط هذه الجلسة؟ سيُزال ملف PDF المرفوع في الذاكرة والمعايير المُدخلة "
-            "والمراجعة المُنشأة في الجلسة من واجهتي الطالب والمعلم. لا يمكن التراجع عن ذلك. "
-            "لن يتغير نموذج المطور. تتأثر جلسة المتصفح هذه فقط، وليس الجلسات الأخرى أو بيانات الخادم "
+            "والمراجعة المُنشأة في الجلسة. لا يمكن التراجع عن ذلك. "
+            "لن يتغير السجل المحفوظ أو المراجعات المشتركة. تتأثر جلسة المتصفح هذه فقط، وليس الجلسات الأخرى أو بيانات الخادم "
             "بأكملها أو الملفات المنزّلة سابقاً. هذا ليس تسجيل خروج أو حذفاً آمناً.",
         ))
         confirm, cancel = st.columns(2)
@@ -351,6 +353,7 @@ def criterion_display_label(result: dict) -> str:
 
 def render_results(
     results: list[dict], download_key: str, guidance_language: str | None = None,
+    *, export_data=None,
 ) -> None:
     if not valid_results(results):
         return
@@ -539,7 +542,7 @@ def render_results(
     st.download_button(
         text("Download mock JSON", "تنزيل JSON التجريبي") if is_mock else
         text("Download AI review JSON (not grades)", "تنزيل مراجعة AI بصيغة JSON (ليست درجات)"),
-        payload_json,
+        export_data if export_data is not None else payload_json,
         file_name="btec-compass-mock-results.json" if is_mock else "btec-compass-ai-evidence-review.json",
         mime="application/json",
         key=download_key,

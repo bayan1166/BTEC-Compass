@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "BxKL87DTvAsL4V6DAWM01"
+uri = "file://test-materials/secure-workflow/synthetic-assignment-a.pdf"
+type = "pdf"
+title = "Synthetic assignment A — workflow test"
+description = "One-page text-based PDF containing only invented practice content. Marker: COMPASS-SYNTHETIC-A-01. Not an official assessment."
+logical_id = "b4868342-3f98-467b-b68e-a25fdb9c1fc2"
+content_hash = "sha256:06a701cc8e38ab1432ff2819a3d5f584028f195e03d7b291cd7dace8922a30c1"
+size = 1932
+mtime_ms = 1796501018903
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:ed39596e-74b1-4476-bffa-84e0211ab6aa/b4868342-3f98-467b-b68e-a25fdb9c1fc2/b920d857-e8eb-4bfd-9bc1-8c6584722405"
+storage_version_token = "1796501037992638"
+content_type = "application/pdf"

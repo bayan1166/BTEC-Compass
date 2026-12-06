@@ -5,8 +5,9 @@
 Python/Streamlit evidence-review support in English and Arabic. Choose an
 **offline mock** or deliberately consent to a **real Gemini evidence review**.
 Neither workflow awards grades, supplies official BTEC criteria, writes assignment
-answers, or replaces a teacher's assessment. Student and Teacher are views, not
-access-controlled roles.
+answers, or replaces a teacher's assessment. Google sign-in protects student
+history and explicitly shared teacher submissions. See
+[secure workflow setup and permission matrix](docs/security-workflow.md).
 
 ## Run
 
@@ -14,7 +15,7 @@ Requires Python 3.13 for the workspace's locked environment.
 
 ```sh
 python -m pip install -r requirements.txt
-python -m streamlit run app.py --server.address 0.0.0.0 --server.port 8000
+python artifacts/btec-compass/run.py
 ```
 
 On Replit use **artifacts/btec-compass: web** and open **BTEC Compass** in
@@ -27,8 +28,9 @@ React and API scaffolding is unused by this product. Do not replace Streamlit.
 
 In Replit, open **Tools → Secrets → New Secret**, add `GEMINI_API_KEY`, and
 restart the BTEC Compass workflow after configuration changes. Never put a key
-in source code, a criteria field, a URL, a screenshot, or chat. No database,
-Google file upload, external cache, OCR, or authentication setup is required.
+in source code, a criteria field, a URL, a screenshot, or chat. Protected review
+workspaces also require Google OIDC and PostgreSQL setup as documented above.
+No Google file upload, external cache or OCR is used.
 
 The supported Google Gen AI Python SDK (`google-genai`) calls the Gemini
 Developer API directly, not Replit's AI proxy. Provider billing, quota, regional
@@ -106,13 +108,15 @@ Without consent, nothing is sent. Only these items leave the app:
 - Fixed review instructions and a structured-output schema.
 
 The original PDF bytes, filename and images are **not** sent. Personal information
-inside extracted text or criteria **would** be sent. Do not use this unauthenticated
-app for confidential student records. Google controls provider-side processing
+inside extracted text or criteria **would** be sent. Do not send confidential
+student records to Gemini without the required institutional permission. Google controls provider-side processing
 and retention under its applicable terms; Reset session cannot delete data
 already sent to Google.
 
 Uploads, criteria, results and request state stay in the current Streamlit
-session's memory, not on disk or in cross-user caches. Repeated clicks on a
+session's memory, not on disk or in cross-user caches, unless a student explicitly
+saves the minimal review snapshot. Original PDFs and full extracted text are never
+persisted. Repeated clicks on a
 successful review reuse that session's result; ordinary reruns do not send.
 A pending/interrupted request blocks another request until the user deliberately
 revokes and renews consent. Input, mode, configuration (including key rotation),
@@ -122,11 +126,13 @@ not change inputs or send requests. Changing interface language preserves existi
 results and consent; the recorded guidance language stays visible in Student and
 Teacher. Click the explicitly labeled analysis button again to request guidance
 in the newly selected language. This is a new potentially billable request, never
-an automatic translation or background resend. Teacher sees this session's review, or an
-explicitly labeled developer mock fixture — never other sessions' submissions.
+an automatic translation or background resend. Teachers see only saved reviews
+explicitly shared by currently linked students, never an unshared browser session
+or a developer fixture.
 
 Reset clears local session work, not downloaded files, other browser sessions,
-or Google's records. Refresh/disconnect can lose work. No persistence is promised.
+or Google's records. Refresh/disconnect can lose unsaved work. Explicitly saved
+history persists until student deletion; reset is not deletion or logout.
 Search and evidence-map pagination preserve the full ordered JSON download.
 Real downloads are named `btec-compass-ai-evidence-review.json`; mock downloads
 are named `btec-compass-mock-results.json`. Status values distinguish them inside
@@ -206,7 +212,8 @@ P1, P2, M1 and D1 appear alongside internal USER IDs for recognition; neither th
 payload nor criterion matching uses an inferred replacement ID.
 
 Existing results are not rewritten when interface language changes. Their recorded
-guidance language is session-only metadata, not an eighth JSON field. If older
+guidance language is metadata outside the payload (persisted with saved reviews),
+not an eighth JSON field. If older
 session results have no language metadata, the UI says it was not recorded rather
 than guessing. JSON exports preserve the original seven fields and generated
 guidance language. Real empty-state messages do not claim mock analysis.
@@ -350,4 +357,6 @@ PDF, with the supporting English sentence only on page 3:
 Ownership stays modular: `backend/` extracts, calls Gemini and verifies results;
 `shared/schemas.py` defines the stable contract; `frontend/` and `app.py` provide
 minimal bilingual consent and presentation; `tests/` verifies synthetic behavior.
-No deployment, publishing, database migration or manual merge is part of this work.
+The historical Gemini checks above did not configure authentication. The secure
+workflow adds development database records through the existing Drizzle schema
+flow; no production migration, publishing or manual merge is part of that work.

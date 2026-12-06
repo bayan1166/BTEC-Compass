@@ -118,7 +118,7 @@ class RealWorkflowTests(unittest.TestCase):
             provider.assert_not_called()
             self.assertTrue(app.warning)
 
-    def test_teacher_navigation_retains_real_mode_and_consent_but_config_change_clears(self):
+    def test_renderer_navigation_retains_real_mode_and_consent_but_config_change_clears(self):
         app = AppTest.from_string(APP).run()
         app.sidebar.radio[0].set_value("student").run()
         app.session_state["assignment_pdf"] = upload(0, content=pdf("A process uses evidence."))
@@ -127,7 +127,7 @@ class RealWorkflowTests(unittest.TestCase):
         app.checkbox(key="analysis_consent").check().run()
         with patch("backend.ai_analyzer.generate_review", return_value=[result(UI_CRITERION)]) as provider:
             generate(app)
-            app.sidebar.radio[0].set_value("teacher").run()
+            app.sidebar.radio[0].set_value("evidence").run()
             self.assertFalse(app.exception)
             self.assertFalse(any("MOCK RESULTS" in w.value for w in app.warning))
             app.sidebar.radio[0].set_value("student").run()
@@ -135,7 +135,7 @@ class RealWorkflowTests(unittest.TestCase):
             self.assertEqual(app.radio(key="analysis_mode").value, "real")
             generate(app)
             provider.assert_called_once()
-            app.sidebar.radio[0].set_value("teacher").run()
+            app.sidebar.radio[0].set_value("evidence").run()
             with patch.dict(os.environ, {"BTEC_MAX_PAGES": "4"}):
                 app.run()
                 self.assertNotIn("review_results", app.session_state)

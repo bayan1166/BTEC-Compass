@@ -11,15 +11,17 @@ APP = """
 import streamlit as st
 from unittest.mock import patch
 from frontend import student
+from ui_harness import renderer_identity
 
 st.session_state["language"] = st.selectbox("Language", ["English", "العربية"])
 # Capture real widget arguments without keeping exports from earlier renders.
 st.session_state["downloads"] = {}
 original_download = st.download_button
 def capture_download(label, data, **kwargs):
+    data = data() if callable(data) else data
     st.session_state["downloads"][kwargs["key"]] = {"label": label, "data": data, **kwargs}
     return original_download(label, data, **kwargs)
-with patch("streamlit.download_button", capture_download):
+with renderer_identity(), patch("streamlit.download_button", capture_download):
     student.render()
 """
 

@@ -9,11 +9,20 @@ from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
 # Stable harness labels avoid AppTest evaluating the application's translated
-# radio format_func outside Streamlit's script context. Render the real pages.
+# radio format_func outside Streamlit's script context. The evidence page is a
+# test-only common renderer harness, NOT the now-protected teacher inbox.
 APP = """
 import streamlit as st
 from unittest.mock import patch
-from frontend import home, student, teacher
+from frontend import home, student
+from frontend.components import retain_inputs, session_reset_controls, render_results
+from ui_harness import renderer_identity
+def evidence():
+    retain_inputs()
+    session_reset_controls()
+    if "review_results" in st.session_state:
+        render_results(st.session_state["review_results"], "evidence_download",
+                       st.session_state.get("review_guidance_language"))
 original_radio = st.radio
 def stable_radio(label, options, **kwargs):
     formatter = kwargs.get("format_func")
@@ -23,9 +32,9 @@ def stable_radio(label, options, **kwargs):
     return original_radio(label, options, **kwargs)
 with st.sidebar:
     st.session_state["language"] = st.selectbox("Language", ["English", "العربية"])
-    page = st.radio("Page", ["home", "student", "teacher"])
-with patch("streamlit.radio", side_effect=stable_radio):
-    {"home": home.render, "student": student.render, "teacher": teacher.render}[page]()
+    page = st.radio("Page", ["home", "student", "evidence"])
+with renderer_identity(), patch("streamlit.radio", side_effect=stable_radio):
+    {"home": home.render, "student": student.render, "evidence": evidence}[page]()
 """
 
 
@@ -60,17 +69,17 @@ class SessionResetTests(unittest.TestCase):
     def test_confirm_on_either_page_in_both_languages_and_repeat(self):
         fixture = (ROOT / "data/mock_results.json").read_bytes()
         for language in ("English", "العربية"):
-            for page in ("student", "teacher"):
+            for page in ("student", "evidence"):
                 with self.subTest(language=language, page=page):
                     app = self.prepared_session(language)
                     self.navigate(app, page)
                     app.button(key="request_session_reset").click().run()
                     warning = "\n".join(item.value for item in app.warning)
                     for phrase in (
-                        ("in-memory PDF", "entered criteria", "session review", "developer fixture",
+                        ("in-memory PDF", "entered criteria", "session review", "Saved history",
                          "not sign-out", "server-wide")
                         if language == "English" else
-                        ("PDF", "المعايير", "المراجعة", "نموذج المطور", "تسجيل خروج", "الخادم")
+                        ("PDF", "المعايير", "المراجعة", "السجل المحفوظ", "تسجيل خروج", "الخادم")
                     ):
                         self.assertIn(phrase, warning)
                     self.assertIn("review_results", app.session_state)
@@ -78,7 +87,7 @@ class SessionResetTests(unittest.TestCase):
                     self.assert_cleared(app)
                     self.assertTrue(app.success)
                     self.assertEqual(app.session_state["language"], language)
-                    for destination in ("home", "teacher", "student"):
+                    for destination in ("home", "evidence", "student"):
                         self.navigate(app, destination)
                         self.assert_cleared(app)
                     self.assertEqual(app.text_area(key="criteria_input").value, "")
@@ -102,7 +111,7 @@ class SessionResetTests(unittest.TestCase):
         review = app.session_state["review_results"]
         app.button(key="request_session_reset").click().run()
         self.navigate(app, "home")
-        self.navigate(app, "teacher")
+        self.navigate(app, "evidence")
         app.button(key="cancel_session_reset").click().run()
         self.assertNotIn("session_reset_pending", app.session_state)
         self.assertEqual(app.session_state["review_results"], review)
@@ -111,18 +120,13 @@ class SessionResetTests(unittest.TestCase):
         self.assertEqual(app.session_state["assignment_pdf"].name, "assignment.pdf")
         self.assertEqual(app.session_state["review_results"], review)
 
-    def test_fixture_and_other_session_are_not_cleared(self):
+    def test_other_session_is_not_cleared(self):
         app = self.prepared_session()
         other = self.prepared_session()
-        self.navigate(app, "teacher")
-        app.radio(key="teacher_source").set_value("fixture").run()
+        self.navigate(app, "evidence")
         app.button(key="request_session_reset").click().run()
         app.button(key="confirm_session_reset").click().run()
         self.assert_cleared(app)
-        self.assertEqual(app.session_state["teacher_source"], "fixture")
-        self.assertTrue(any("Developer fixture" in item.value for item in app.subheader))
-        self.assertTrue(app.get("download_button"))
-        app.radio(key="teacher_source").set_value("session").run()
         self.assertFalse(app.get("download_button"))
         other.run()
         self.assertIn("review_results", other.session_state)
@@ -130,7 +134,7 @@ class SessionResetTests(unittest.TestCase):
 
     def test_reset_empty_session_is_safe(self):
         app = AppTest.from_string(APP).run()
-        self.navigate(app, "teacher")
+        self.navigate(app, "evidence")
         app.button(key="request_session_reset").click().run()
         app.button(key="confirm_session_reset").click().run()
         self.assert_cleared(app)

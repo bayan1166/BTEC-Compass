@@ -1,9 +1,7 @@
 """Homepage owned by the Frontend teammate."""
 from html import escape
-import json
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 from frontend.components import logo_svg, retain_inputs, text
 
@@ -25,14 +23,16 @@ def render() -> None:
     eyebrow = escape(text("Team Zenith · Review preparation", "Team Zenith · تحضير المراجعة"))
     title = escape(text("Know your progress before you submit.", "اعرف مستوى تقدمك قبل التسليم."))
     lead = escape(text(
-        "BTEC Compass is a bilingual workspace where students organise the criteria their "
-        "teacher supplied, and teachers inspect offline mock or consented Gemini evidence reviews.",
-        "BTEC Compass مساحة عمل ثنائية اللغة ينظم فيها الطلاب المعايير التي زودهم بها المعلم، "
-        "ويستعرض فيها المعلمون مراجعات تجريبية دون اتصال أو مراجعات أدلة عبر Gemini بموافقة.",
+        "BTEC Compass is a bilingual workspace where learners privately prepare evidence reviews "
+        "against the criteria their teacher supplied, then choose which saved reviews to share "
+        "with their linked teachers for separate written feedback.",
+        "BTEC Compass مساحة عمل ثنائية اللغة يحضّر فيها المتعلمون مراجعات الأدلة بخصوصية "
+        "وفق المعايير التي زودهم بها المعلم، ثم يختارون المراجعات المحفوظة التي يشاركونها "
+        "مع معلميهم المرتبطين للحصول على ملاحظات مكتوبة منفصلة.",
     ))
-    mock = escape(text("Offline mock + optional Gemini review", "تجربة دون اتصال + مراجعة Gemini اختيارية"))
-    go = escape(text("Open Student or Teacher from the sidebar navigation",
-                     "افتح «الطالب» أو «المعلم» من قائمة التنقل الجانبية"))
+    badge = escape(text("Private by default · Shared by choice", "خاص افتراضياً · مشاركة باختيارك"))
+    go = escape(text("Sign in with Google from the sidebar to open your dashboard",
+                     "سجّل الدخول عبر Google من الشريط الجانبي لفتح لوحتك"))
     _html(
         f'<section class="compass-hero" aria-labelledby="compass-title">'
         f'<div class="compass-hero-brand">{logo_svg(72)}<div>'
@@ -40,12 +40,16 @@ def render() -> None:
         f'<h1 id="compass-title">BTEC Compass</h1></div></div>'
         f'<p class="compass-tagline">{title}</p>'
         f'<p class="compass-copy">{lead}</p>'
-        f'<div class="compass-hero-row"><span class="compass-badge">{mock}</span>'
+        f'<div class="compass-hero-row"><span class="compass-badge">{badge}</span>'
         f'<span class="compass-hero-hint">{go}</span></div>'
         f'</section>'
     )
-
-    _nav_buttons()
+    st.caption(text(
+        "To begin, use Sign in in the sidebar. After signing in, your dashboard and role-appropriate "
+        "pages appear in the sidebar navigation.",
+        "للبدء، استخدم «تسجيل الدخول» في الشريط الجانبي. بعد تسجيل الدخول تظهر لوحتك "
+        "والصفحات المناسبة لدورك في قائمة التنقل الجانبية.",
+    ))
 
     p, s = st.columns(2, gap="medium")
     with p, st.container(border=True, key="compass-card-problem"):
@@ -60,50 +64,63 @@ def render() -> None:
         st.markdown(f"#### :material/explore: {text('Our approach', 'الحل المقترح')}")
         st.markdown(text(
             "One ordered checklist built from criteria your teacher supplied, and one shared "
-            "evidence format both students and teachers read. Choose offline mock or consented AI review.",
+            "evidence format both learners and teachers read. Learners stay in control of what is shared.",
             "قائمة تحقق مرتبة من المعايير التي زودك بها المعلم، وتنسيق أدلة موحد يقرؤه "
-            "الطالب والمعلم. اختر التجربة دون اتصال أو مراجعة الذكاء الاصطناعي بموافقة.",
+            "المتعلم والمعلم. ويبقى المتعلم متحكماً فيما يشاركه.",
         ))
 
     st.markdown(f"### {text('How it works', 'كيف يعمل')}")
     flow = [
-        ("01", text("Upload", "الرفع"), text("Select your assignment PDF.", "اختر ملف PDF للواجب.")),
-        ("02", text("Criteria", "المعايير"), text("Paste your teacher's criteria.", "ألصق معايير معلمك.")),
-        ("03", text("Analyze", "التحليل"), text("Choose mock or consented Gemini review.", "اختر تجربة أو مراجعة Gemini بموافقة.")),
-        ("04", text("Review", "المراجعة"), text("Read the evidence map and export JSON.", "اقرأ خريطة الأدلة وصدّر JSON.")),
+        ("01", text("Sign in", "تسجيل الدخول"),
+         text("Use Google hosted sign-in from the sidebar.", "استخدم تسجيل الدخول المستضاف من Google عبر الشريط الجانبي.")),
+        ("02", text("Prepare", "التحضير"),
+         text("Select your PDF, paste your teacher's criteria and choose mock or consented Gemini review.",
+              "اختر ملف PDF وألصق معايير معلمك واختر التجربة أو مراجعة Gemini بموافقة.")),
+        ("03", text("Save", "الحفظ"),
+         text("Save the review privately, as a separate choice from Gemini consent.",
+              "احفظ المراجعة بخصوصية، كخيار منفصل عن الموافقة على Gemini.")),
+        ("04", text("Share", "المشاركة"),
+         text("Share selected saved reviews with a linked teacher and read their feedback.",
+              "شارك مراجعات محفوظة مختارة مع معلم مرتبط واقرأ ملاحظاته.")),
     ]
     _html('<ol class="compass-flow">' + "".join(
         f'<li><span class="n">{n}</span><strong>{escape(h)}</strong><p>{escape(b)}</p></li>'
         for n, h, b in flow) + "</ol>")
 
-    st.markdown(f"### {text('Two workflows, one format', 'مساران بتنسيق واحد')}")
+    st.markdown(f"### {text('Two roles, one format', 'دوران بتنسيق واحد')}")
     left, right = st.columns(2, gap="medium")
     with left:
-        _card("school", text("Student workspace", "مساحة الطالب"),
-              text("Prepare a checklist from criteria your teacher gave you.",
-                   "جهّز قائمة تحقق من المعايير التي زودك بها المعلم."),
-              [text("Select your PDF and enter the supplied criteria.", "اختر ملف PDF وأدخل المعايير المقدمة."),
-                text("Choose offline mock or explicitly consent to Gemini.", "اختر التجربة دون اتصال أو وافق صراحةً على Gemini.")])
-        st.caption(text("Sidebar → Navigation → Student", "الشريط الجانبي ← التنقل ← الطالب"))
+        _card("school", text("Learner workspace", "مساحة المتعلم"),
+              text("Prepare and keep your own evidence reviews privately.",
+                   "حضّر مراجعات أدلتك واحتفظ بها بخصوصية."),
+              [text("Saving a review is separate from consenting to Gemini analysis.",
+                    "حفظ المراجعة منفصل عن الموافقة على تحليل Gemini."),
+               text("Nothing is visible to a teacher until you explicitly share a saved review.",
+                    "لا يظهر شيء للمعلم حتى تشارك مراجعة محفوظة صراحةً.")])
     with right:
         _card("co_present", text("Teacher workspace", "مساحة المعلم"),
-               text("Inspect the evidence review produced in this browser session.",
-                    "استعرض مراجعة الأدلة الناتجة في جلسة المتصفح الحالية."),
-               [text("Open this session's review or load the developer mock fixture.", "افتح مراجعة الجلسة أو حمّل نموذج المطور التجريبي."),
-               text("There is no cross-user submission system yet.", "لا يوجد نظام لتبادل التسليمات بين المستخدمين بعد.")])
-        st.caption(text("Sidebar → Navigation → Teacher", "الشريط الجانبي ← التنقل ← المعلم"))
+              text("Read reviews that linked learners have chosen to share.",
+                   "اطّلع على المراجعات التي اختار المتعلمون المرتبطون مشاركتها."),
+              [text("Teacher links are set up by the operator, not by learners or teachers.",
+                    "يُنشئ مشغّل المنصة روابط المعلمين، لا المتعلمون ولا المعلمون."),
+               text("Teachers return separate written feedback, never grades.",
+                    "يقدّم المعلمون ملاحظات مكتوبة منفصلة، ولا يضعون درجات أبداً.")])
     st.caption(text("On a narrow screen, open the sidebar from the arrow in the top corner.",
                     "على الشاشات الضيقة، افتح الشريط الجانبي من السهم في الزاوية العلوية."))
 
-    st.markdown(f"### {text('Before you start', 'قبل أن تبدأ')}")
+    st.markdown(f"### {text('Privacy and security', 'الخصوصية والأمان')}")
     a, b, c = st.columns(3, gap="medium")
     facts = [
-        (a, "lock", text("Session-only privacy", "خصوصية على مستوى الجلسة"),
-          text("Uploads are not saved to disk. Real mode sends extracted text and criteria to Gemini only with consent.",
-               "لا تُحفظ الملفات على القرص. يرسل الوضع الحقيقي النص المستخرج والمعايير إلى Gemini بموافقة فقط.")),
-        (b, "person_off", text("No accounts", "بلا حسابات"),
-         text("There is no sign-in. Student and Teacher are views, not access roles.",
-              "لا يوجد تسجيل دخول. الطالب والمعلم واجهتان وليستا صلاحيات وصول.")),
+        (a, "lock", text("What is stored", "ما الذي يُحفظ"),
+         text("Uploaded PDFs and full extracted text are not stored. A saved review keeps the criteria and "
+              "evidence map, including short quotations, which a teacher sees only after you share.",
+              "لا تُحفظ ملفات PDF المرفوعة ولا النص المستخرج كاملاً. تحتفظ المراجعة المحفوظة بالمعايير "
+              "وخريطة الأدلة بما فيها اقتباسات قصيرة، ولا يراها المعلم إلا بعد مشاركتك.")),
+        (b, "verified_user", text("Google hosted sign-in", "تسجيل دخول مستضاف من Google"),
+         text("Accounts use Google's hosted sign-in; BTEC Compass never sees your password. "
+              "Your role decides which pages you can open.",
+              "تستخدم الحسابات تسجيل الدخول المستضاف من Google، ولا يطّلع BTEC Compass على كلمة مرورك. "
+              "ويحدد دورك الصفحات التي يمكنك فتحها.")),
         (c, "translate", text("English and Arabic", "العربية والإنجليزية"),
          text("Switch language from the sidebar; layout direction follows automatically.",
               "بدّل اللغة من الشريط الجانبي وسيتبعها اتجاه الصفحة تلقائياً.")),
@@ -113,56 +130,22 @@ def render() -> None:
             st.markdown(f"**:material/{icon}: {head}**")
             st.caption(body)
 
+    st.info(text(
+        "AI review results and teacher feedback are kept as separate records. Feedback never edits or "
+        "replaces the saved AI review, and a saved review is not changed after it is shared.",
+        "تُحفظ نتائج مراجعة الذكاء الاصطناعي وملاحظات المعلم كسجلين منفصلين. لا تعدّل الملاحظات "
+        "مراجعة الذكاء الاصطناعي المحفوظة ولا تستبدلها، ولا تتغير المراجعة المحفوظة بعد مشاركتها.",
+    ), icon=":material/shield:")
+
     st.warning(
         text(
-            "**Limitations.** This is review support, not official assessment. Gemini can make mistakes. "
-            "Text-only PDFs are supported in real mode; scans and graphics are not. No grades are produced, "
-            "no assignment answers are written, and no official BTEC criteria are bundled.",
-            "**القيود.** هذه أداة مساعدة للمراجعة وليست تقييماً رسمياً. قد يخطئ Gemini. "
-            "يدعم الوضع الحقيقي PDF النصي فقط لا المسح الضوئي والرسومات. لا تُنتج درجات "
-            "ولا تُكتب إجابات للواجبات ولا تتضمن معايير BTEC رسمية.",
+            "**Limitations.** This is review support, not official assessment. Gemini can make mistakes, and "
+            "extracted text and criteria are sent to Gemini only with your consent. Text-only PDFs are supported "
+            "in real mode; scans and graphics are not. No grades are produced, no assignment answers are written, "
+            "and no official BTEC criteria are bundled.",
+            "**القيود.** هذه أداة مساعدة للمراجعة وليست تقييماً رسمياً. قد يخطئ Gemini، ولا يُرسل النص "
+            "المستخرج والمعايير إليه إلا بموافقتك. يدعم الوضع الحقيقي PDF النصي فقط لا المسح الضوئي "
+            "والرسومات. لا تُنتج درجات ولا تُكتب إجابات للواجبات ولا تتضمن معايير BTEC رسمية.",
         ),
         icon=":material/info:",
     )
-
-
-def _nav_buttons() -> None:
-    """Delegates to the existing sidebar radio by clicking its visible label; no new routing."""
-    student = text("Student", "الطالب")
-    teacher = text("Teacher", "المعلم")
-    rtl = st.session_state.get("language") == "العربية"
-    labels = {
-        "s": escape(text("Open Student workspace", "افتح مساحة الطالب")),
-        "t": escape(text("Open Teacher workspace", "افتح مساحة المعلم")),
-    }
-    arrow = "&larr;" if rtl else "&rarr;"
-    fail = json.dumps(text("Navigation shortcut unavailable. Use Sidebar → Navigation instead.",
-                           "اختصار التنقل غير متاح. استخدم الشريط الجانبي ← التنقل."))
-    markup = f"""<!doctype html><html dir="{'rtl' if rtl else 'ltr'}"><head><style>
-body{{margin:0;direction:{'rtl' if rtl else 'ltr'};text-align:start;font-family:"Tajawal","Cairo","Segoe UI","Noto Sans Arabic","Noto Sans",Tahoma,system-ui,sans-serif;background:transparent}}
-.r{{display:flex;flex-wrap:wrap;gap:12px;padding:4px 2px}}
-button{{flex:1 1 220px;min-height:48px;border-radius:12px;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;
-padding:10px 18px;transition:background-color .15s,border-color .15s}}
-.p{{background:#0F766E;color:#FFFFFF;border:1px solid #0F766E}}.p:hover{{background:#115E59}}
-.s{{background:#FFFFFF;color:#0F172A;border:1px solid #64748B}}.s:hover{{border-color:#0D9488;background:#F0FDFA}}
-button:focus-visible{{outline:3px solid #0D9488;outline-offset:2px}}
-#m{{color:#9A3412;font-size:14px;margin:6px 2px 0;min-height:1em}}
-</style></head><body><div class="r">
-<button class="p" type="button" data-target="{escape(student, quote=True)}">{labels["s"]} {arrow}</button>
-<button class="s" type="button" data-target="{escape(teacher, quote=True)}">{labels["t"]} {arrow}</button>
-</div><p id="m" role="status" aria-live="polite"></p><script>
-const FAIL={fail};
-document.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{{
- try{{const d=window.parent.document;
-  const opts=d.querySelectorAll('[data-testid="stSidebar"] [data-testid="stRadioOption"], [data-testid="stSidebar"] label');
-  for(const o of opts){{if(o.textContent.trim()===b.dataset.target){{
-    const l=o.closest("label")||o;l.click();return;}}}}
-  throw new Error("nf");
- }}catch(e){{document.getElementById("m").textContent=FAIL;}}
-}}));
-</script></body></html>"""
-    if hasattr(st, "iframe"):
-        st.iframe(markup, height="content",
-                  alt=text("Workspace navigation shortcuts", "اختصارات التنقل إلى مساحات العمل"))
-    else:
-        components.html(markup, height=160)

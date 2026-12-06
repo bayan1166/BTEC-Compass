@@ -20,7 +20,7 @@ timeoutMs = 20000
 
 [nix]
 channel = "stable-25_05"
-packages = ["freetype", "gumbo", "harfbuzz", "jbig2dec", "libjpeg_turbo", "mupdf", "openjpeg", "swig", "xcbuild"]
+packages = ["freetype", "gumbo", "harfbuzz", "jbig2dec", "libjpeg_turbo", "mupdf", "openjpeg", "postgresql", "swig", "xcbuild"]
 
 [userenv]
 
@@ -28,3 +28,6 @@ packages = ["freetype", "gumbo", "harfbuzz", "jbig2dec", "libjpeg_turbo", "mupdf
 BTEC_TIMEOUT_MS = "90000"
 GEMINI_MODEL = "gemini-4-hydrogen"
 GEMINI_THINKING_LEVEL = "LOW"
+OIDC_DISCOVERY_URL = "https://accounts.google.com/.well-known/openid-configuration"
+OIDC_CLIENT_ID = "480359560472-eqr7519i3imad222imruugou21hvng2t.apps.googleusercontent.com"
+OIDC_REDIRECT_URI = "https://ed39596e-74b1-4476-bffa-84e0211ab6aa-00-2atbb1kt73edz-v6lktvtc.pike.replit.dev/oauth2callback"

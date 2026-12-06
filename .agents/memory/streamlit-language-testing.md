@@ -50,3 +50,12 @@ the application.
 
 **How to apply:** Block connection operations and mock the provider boundary in
 UI tests. A direct synchronous backend check can prohibit socket construction.
+
+Stage all Streamlit form field changes and submit before calling AppTest.run().
+
+**Why:** In Streamlit 1.68, running the script between editing a form control and
+submitting it can discard pending form changes. This caused false empty-title,
+unchecked-disclosure and empty-feedback failures in otherwise functional forms.
+
+**How to apply:** Chain/set all form values, click the submit control, then run
+once. Do not model each keystroke in a form as a separate script rerun.

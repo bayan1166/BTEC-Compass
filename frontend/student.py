@@ -4,6 +4,9 @@ import streamlit as st
 
 from backend.ai_analyzer import analyze_assignment, real_analysis
 from backend.errors import ReviewError
+from backend import identity
+from backend.workflow_db import WorkflowError
+from frontend.account import checked_bytes, protected
 from frontend.components import (
     assignment_upload_key, clear_review, empty_state, literal, page_header, readiness,
     render_results, session_reset_controls, stepper, text, valid_results,
@@ -16,7 +19,9 @@ PDF_UPLOAD_LIMIT_MB = 10
 PDF_UPLOAD_LIMIT_BYTES = PDF_UPLOAD_LIMIT_MB * 1024 * 1024
 
 
+@protected("student")
 def render() -> None:
+    access, _ = identity.current_access("student")
     refresh_analysis_config()
     guidance_language = "ar" if st.session_state.get("language") == "العربية" else "en"
     page_header(
@@ -139,7 +144,7 @@ def render() -> None:
                 st.caption(text(f"{len(descriptions)} criteria ready", f"{len(descriptions)} معايير جاهزة"))
                 st.download_button(
                     text("Download entered criteria (.txt)", "تنزيل المعايير المُدخلة (.txt)"),
-                    data=raw_criteria.encode("utf-8"),
+                    data=lambda: checked_bytes(access, raw_criteria.encode("utf-8")),
                     file_name="btec-compass-criteria.txt",
                     mime="text/plain; charset=utf-8",
                     key="student_criteria_download",
@@ -228,6 +233,7 @@ def render() -> None:
                 "إذا لم يكتمل فألغِ الموافقة ثم امنحها مجدداً لإعادة المحاولة عمداً.",
             ))
         else:
+            identity.current_access("student")
             clear_review()
             criteria = [
                 {"criterion_id": f"USER-{index:03d}", "criterion_description": description}
@@ -244,15 +250,19 @@ def render() -> None:
                             results = analyze_assignment(pdf_bytes, criteria)
                     else:
                         results = analyze_assignment(pdf_bytes, criteria)
+                    identity.current_access("student")
                     if valid_results(results):
                         st.session_state["review_results"] = results
                         st.session_state["review_input"] = current_input
+                        st.session_state["review_mode"] = mode
                         if is_real:
                             st.session_state["review_guidance_language"] = guidance_language
                     st.session_state.pop("analysis_pending", None)
             except ReviewError as exc:
                 st.session_state.pop("analysis_pending", None)
                 st.error(text(exc.english, exc.arabic), icon=":material/error:")
+            except WorkflowError:
+                raise
             except Exception:
                 st.session_state.pop("analysis_pending", None)
                 st.error(text(
@@ -278,14 +288,19 @@ def render() -> None:
             "Mock review ready. The workflow is complete; the assignment's evidence is still not assessed.",
             "المراجعة التجريبية جاهزة. اكتمل سير العمل؛ ولم تُقيَّم أدلة الواجب بعد.",
         ), icon=":material/check_circle:")
+        import json
+        snapshot = json.dumps(st.session_state["review_results"], ensure_ascii=False, indent=2).encode()
         render_results(st.session_state["review_results"], "student_download",
-                       st.session_state.get("review_guidance_language"))
+                       st.session_state.get("review_guidance_language"),
+                       export_data=lambda: checked_bytes(access, snapshot))
+        from frontend.history import save_current
+        save_current()
     else:
         empty_state(text("No review yet", "لا توجد مراجعة بعد"),
                     text("Your Smart Evidence Map will appear here.", "ستظهر خريطة الأدلة الذكية هنا."))
         st.caption(text(
             "No current review. Prepare both inputs, then choose an explicit analysis mode. "
-            "Changing either input removes the previous review from Student and Teacher.",
+            "Changing either input clears only the unsaved review, not saved or shared history.",
             "لا توجد مراجعة حالية. جهّز المدخلين ثم اختر وضع تحليل صريحاً. "
-            "تغيير أي مدخل يزيل المراجعة السابقة من واجهتي الطالب والمعلم.",
+            "تغيير أي مدخل يمسح المراجعة غير المحفوظة فقط، ولا يغير السجل المحفوظ أو المشترك.",
         ))

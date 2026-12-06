@@ -16,8 +16,10 @@ def student_app(language="English"):
     return AppTest.from_string(f"""
 import streamlit as st
 from frontend.student import render
+from ui_harness import renderer_identity
 st.session_state["language"] = {language!r}
-render()
+with renderer_identity():
+    render()
 """).run()
 
 
