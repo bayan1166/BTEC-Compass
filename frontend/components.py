@@ -134,6 +134,9 @@ def reset_session() -> None:
     st.session_state.pop("criteria_input", None)
     invalidate_analysis()
     st.session_state.pop("analysis_mode", None)
+    for key in list(st.session_state):
+        if key.startswith("guide_check_") or key in ("guide_word", "criteria_learning_selection"):
+            st.session_state.pop(key, None)
     # File uploader values cannot be assigned through session_state. Rotate its
     # key instead so Streamlit cannot restore the previous widget's upload.
     st.session_state["session_reset_generation"] = (
@@ -519,6 +522,8 @@ def render_results(
                     st.caption(f"{matched_label}: {match_summary(result)}")
                 st.caption(text("Original criterion (verbatim)", "المعيار الأصلي (دون تغيير)"))
                 literal(result["criterion_description"])
+                from frontend.command_help import render_criterion_help
+                render_criterion_help(result["criterion_description"])
                 if not is_mock and result["evidence_excerpts"]:
                     st.caption(text(
                         "Excerpt 1 matches page reference 1, and so on; repeated pages are intentional.",

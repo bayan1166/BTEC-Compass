@@ -2,3 +2,4 @@
 - [Bilingual Streamlit tests](streamlit-language-testing.md) — AppTest may evaluate language-dependent widget formatters outside the script context; use focused renderer harnesses.
 - [Gemini generation eligibility](gemini-eligibility.md) — Listing is not a generation check; verify structured output and model-specific thinking latency before selection.
 - [Streamlit native auth](streamlit-native-auth.md) — Verify auth settings through the actual CLI; synthetic identities do not validate provider redirects or cookies.
+- [Hackathon purpose](hackathon-purpose.md) — The entry targets Challenge 1: understanding criteria and independent pre-submission review.

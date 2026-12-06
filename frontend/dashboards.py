@@ -27,6 +27,9 @@ def render_student():
     _quick_nav([(text("New Review", "مراجعة جديدة"), "student", ":material/add:"),
                 (text("Review History", "سجل المراجعات"), "history", ":material/history:"),
                 (text("Progress Tracking", "تتبع التقدم"), "progress", ":material/timeline:")], "sdash")
+    st.button(text("Understand Your Criteria", "افهم معاييرك"), key="sdash_criteria_guide",
+              icon=":material/school:", type="primary", use_container_width=True,
+              on_click=navigate, args=("criteria_guide",))
     a, b, c = st.columns(3, gap="small")
     with a:
         summary_card(text("Saved reviews", "المراجعات المحفوظة"), str(data["total_saved"]),

@@ -201,6 +201,45 @@ count/comparison rules. `frontend/dashboards.py`, `frontend/progress.py` and
 `frontend/navigation.py` only changes navigation targets; it never grants access.
 There are no schema changes, provider calls or cross-user caches in these views.
 
+## Understand Your Criteria — local learning guide
+
+The protected **Understand Your Criteria** page is available in student
+navigation and through the prominent Student Dashboard link. It covers
+Describe, Identify, Explain, Compare, Analyse/Analyze, Justify, Discuss,
+Demonstrate, Assess and Evaluate in English and Arabic.
+
+Each word includes a general explanation, reasoning/evidence to consider, a
+short fictional practice prompt unrelated to student work, reflective questions,
+contrasts with similar words and an interactive self-review checklist.
+Definitions are **general learning guidance, not official Pearson criteria or
+assessment rules**. The teacher's brief, context and academic judgment remain
+authoritative. No assignment answers, grades or predictions are generated.
+Checklist ticks are reflections, not evidence of meeting a criterion.
+
+The Student criteria input has optional local word help for a selected original
+criterion. Each evidence-map criterion also has its own learning-help popover,
+including in authorized history/teacher views. The original criterion and
+seven-field JSON/export remain unchanged.
+
+Matching uses a fixed local alias list and whole words; it supports English
+case variants, Analyse/Analyze and common Arabic imperatives with diacritic,
+tatweel and alef normalization. It is **not semantic interpretation** and does
+not cover every unit's wording. Unknown terms are not guessed. Multiple words,
+shared translations (for example `قيّم` for Assess/Evaluate and `وضّح` for
+Explain/Demonstrate), negation and meta-language receive explicit caution.
+Students are asked to check the full criterion and teacher's intended meaning.
+
+No additional Gemini/provider requests, database queries, schema changes or
+persistent student content are introduced by word matching or learning
+checklists. Existing account authorization still runs for protected pages.
+Ticks live only in the current session, survive word/language switches and can
+be cleared per word. Confirmed session reset and account-state clearing also
+remove them. They never enter saved reviews, progress counts or AI input.
+
+Content: `data/command_words.json`; validation and matching:
+`backend/command_words.py`; page: `frontend/criteria_guide.py`; criteria-side
+help: `frontend/command_help.py`; coverage: `tests/test_command_words.py`.
+
 ## PDF extraction and limitations
 
 PyMuPDF opens and closes the PDF **in memory**. Empty, header-only, non-PDF,

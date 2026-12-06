@@ -8,6 +8,7 @@ from backend import identity
 from backend.workflow_db import WorkflowError
 from frontend.account import checked_bytes, protected
 from frontend.pdf_preview import render_pdf_preview
+from frontend.command_help import render_input_help
 from frontend.components import (
     assignment_upload_key, clear_review, empty_state, literal, page_header, readiness,
     render_results, session_reset_controls, stepper, text, valid_results,
@@ -166,6 +167,8 @@ def render() -> None:
             else:
                 st.caption(text("Enter at least one non-blank line from your teacher's brief.",
                                 "أدخل سطراً غير فارغ على الأقل من موجز المعلم."))
+            render_input_help(descriptions)
+
     current_input = (
         uploaded.file_id if uploaded is not None else None, raw_criteria, mode,
         sha256(pdf_bytes).hexdigest() if pdf_bytes else None,

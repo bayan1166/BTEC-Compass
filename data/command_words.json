@@ -1,0 +1,112 @@
+[
+  {
+    "id": "describe",
+    "aliases": ["describe", "صف"],
+    "name": {"en": "Describe", "ar": "صِف"},
+    "definition": {"en": "Give a clear account of relevant features or what happens. Focus on what something is like, rather than only naming it.", "ar": "قدّم وصفاً واضحاً للسمات المهمة أو لما يحدث. ركّز على كيف يبدو الشيء أو ما يجري، بدلاً من الاكتفاء بتسميته."},
+    "evidence": {"en": "Relevant observations, features or an ordered account can help. Select details that fit the teacher's brief.", "ar": "قد تفيد الملاحظات والسمات المرتبطة بالمطلوب أو عرض الأحداث بترتيب واضح. اختر تفاصيل تناسب موجز المعلم."},
+    "example": {"en": "Fictional practice prompt: describe the shape and movement of a robot pet on an imaginary moon.", "ar": "سؤال تدريبي خيالي: صِف شكل حيوان آلي وحركته على قمر متخيّل."},
+    "checklist": {"en": ["I have identified the relevant features.", "My details are clear and connected to the brief.", "I have checked whether reasons are also requested."], "ar": ["حددت السمات المرتبطة بالمطلوب.", "تفاصيلي واضحة ومرتبطة بالموجز.", "تحققت مما إذا كان المطلوب يتضمن أسباباً أيضاً."]},
+    "questions": {"en": ["Could a reader picture what I mean?", "Which details matter here, and which are distractions?"], "ar": ["هل يستطيع القارئ تصوّر ما أقصده؟", "ما التفاصيل المهمة هنا، وما التفاصيل المشتتة؟"]},
+    "contrast": {"en": "Identify names relevant items; Describe adds features. Explain goes further into how or why. These are different purposes, not a guaranteed grade ladder.", "ar": "«حدّد» يسمّي العناصر المناسبة؛ و«صِف» يضيف سماتها. أما «اشرح» فيتناول كيف أو لماذا. هذه أغراض مختلفة وليست سلّماً مضموناً للدرجات."}
+  },
+  {
+    "id": "identify",
+    "aliases": ["identify", "حدد"],
+    "name": {"en": "Identify", "ar": "حدّد"},
+    "definition": {"en": "Recognise and name or select relevant items, features or information. Make it clear exactly what you have identified.", "ar": "تعرّف إلى العناصر أو السمات أو المعلومات المرتبطة بالمطلوب وسمّها أو اخترها. وضّح بدقة ما الذي حددته."},
+    "evidence": {"en": "Accurate names, labels or clearly selected examples may be suitable. The brief determines whether more detail is needed.", "ar": "قد تناسب المطلوب أسماء دقيقة أو تسميات أو أمثلة محددة بوضوح. يحدد الموجز الحاجة إلى تفاصيل إضافية."},
+    "example": {"en": "Fictional practice prompt: identify two controls on an imaginary cloud-sailing toy.", "ar": "سؤال تدريبي خيالي: حدّد وسيلتي تحكم في لعبة متخيّلة تبحر بين السحب."},
+    "checklist": {"en": ["I have named specific relevant items.", "I have checked that the items are accurate.", "I have followed the scope in the teacher's brief."], "ar": ["سمّيت عناصر محددة ومرتبطة بالمطلوب.", "تحققت من دقة العناصر.", "التزمت بالنطاق الوارد في موجز المعلم."]},
+    "questions": {"en": ["Can the reader tell precisely which item I mean?", "Have I selected something relevant rather than everything I know?"], "ar": ["هل يعرف القارئ بدقة العنصر الذي أقصده؟", "هل اخترت ما يرتبط بالمطلوب بدلاً من كل ما أعرفه؟"]},
+    "contrast": {"en": "Identify is about recognition and naming. Describe adds characteristics; Explain connects reasons or processes. Read the full criterion rather than inferring detail from one word.", "ar": "يركز «حدّد» على التعرّف والتسمية. يضيف «صِف» الخصائص؛ ويربط «اشرح» الأسباب أو العمليات. اقرأ المعيار كاملاً ولا تستنتج مقدار التفصيل من كلمة واحدة."}
+  },
+  {
+    "id": "explain",
+    "aliases": ["explain", "اشرح", "فسر", "وضح"],
+    "name": {"en": "Explain", "ar": "اشرح / فسّر"},
+    "definition": {"en": "Make how or why something happens understandable by connecting ideas, reasons and outcomes.", "ar": "اجعل كيف يحدث الشيء أو لماذا يحدث مفهوماً، من خلال ربط الأفكار والأسباب والنتائج."},
+    "evidence": {"en": "Relevant reasons, a clear process, cause-and-effect links or supporting examples can show your reasoning.", "ar": "قد تُظهر الأسباب المناسبة أو خطوات عملية واضحة أو روابط السبب والنتيجة أو الأمثلة الداعمة طريقة تفكيرك."},
+    "example": {"en": "Fictional practice prompt: explain why a pretend robot stops moving when its imaginary battery is removed.", "ar": "سؤال تدريبي خيالي: اشرح لماذا يتوقف روبوت متخيّل عن الحركة عند إزالة بطاريته الخيالية."},
+    "checklist": {"en": ["I have connected ideas instead of only listing them.", "My reasons or process are supported.", "I have checked that the explanation addresses how or why."], "ar": ["ربطت الأفكار بدلاً من سردها فقط.", "دعمت الأسباب أو خطوات العملية.", "تحققت من أن الشرح يعالج كيف أو لماذا."]},
+    "questions": {"en": ["Where have I made the connection between a reason and its outcome?", "Would a reader understand why, not just what?"], "ar": ["أين أوضحت العلاقة بين السبب ونتيجته؟", "هل سيفهم القارئ لماذا، لا ماذا فقط؟"]},
+    "contrast": {"en": "Describe tells what something is like. Explain connects how or why. Analyse examines parts and relationships in more detail. Arabic 'وضّح' can mean explain or demonstrate depending on context: ask your teacher.", "ar": "يوضح «صِف» كيف يبدو الشيء. ويربط «اشرح» كيف أو لماذا. ويفحص «حلّل» الأجزاء والعلاقات بتفصيل أكبر. قد تعني «وضّح» الشرح أو الإظهار بحسب السياق؛ اسأل معلمك."}
+  },
+  {
+    "id": "compare",
+    "aliases": ["compare", "قارن"],
+    "name": {"en": "Compare", "ar": "قارن"},
+    "definition": {"en": "Examine relevant similarities and differences using common points of comparison.", "ar": "افحص أوجه التشابه والاختلاف المرتبطة بالمطلوب، باستخدام جوانب مشتركة للمقارنة."},
+    "evidence": {"en": "Matched observations or examples about the same features of each option can make a comparison meaningful.", "ar": "قد تجعل الملاحظات أو الأمثلة المتقابلة حول السمات نفسها في كل خيار المقارنة ذات معنى."},
+    "example": {"en": "Fictional practice prompt: compare two imaginary kites using the same features, such as shape and movement.", "ar": "سؤال تدريبي خيالي: قارن بين طائرتين ورقيتين متخيّلتين باستخدام السمات نفسها، مثل الشكل والحركة."},
+    "checklist": {"en": ["I have used common comparison points.", "I have considered relevant similarities and differences.", "My comparison uses supporting observations rather than two disconnected descriptions."], "ar": ["استخدمت جوانب مشتركة للمقارنة.", "نظرت في أوجه التشابه والاختلاف المناسبة.", "تستخدم مقارنتي ملاحظات داعمة بدلاً من وصفين منفصلين."]},
+    "questions": {"en": ["Am I comparing like with like?", "What does the similarity or difference help the reader understand?"], "ar": ["هل أقارن جوانب متماثلة؟", "ما الذي يساعد التشابه أو الاختلاف القارئ على فهمه؟"]},
+    "contrast": {"en": "Two separate descriptions are not necessarily a comparison. Compare links shared features; Evaluate may additionally ask for a reasoned judgment against criteria.", "ar": "الوصفان المنفصلان ليسا بالضرورة مقارنة. تربط «قارن» السمات المشتركة؛ وقد تتطلب «قيّم» أيضاً حكماً معللاً بالاستناد إلى معايير."}
+  },
+  {
+    "id": "analyse",
+    "aliases": ["analyse", "analyze", "حلل"],
+    "name": {"en": "Analyse / Analyze", "ar": "حلّل"},
+    "definition": {"en": "Break an issue into relevant parts and examine how they relate, affect each other or lead to an outcome.", "ar": "قسّم الموضوع إلى أجزاء مناسبة وافحص كيف ترتبط ببعضها أو تؤثر بعضها في بعض أو تؤدي إلى نتيجة."},
+    "evidence": {"en": "Specific observations, relationships, patterns and their implications can support analysis. Avoid a list of parts without connections.", "ar": "قد تدعم التحليل ملاحظات محددة وعلاقات وأنماط وما يترتب عليها. تجنب سرد الأجزاء دون بيان الروابط."},
+    "example": {"en": "Fictional practice prompt: analyse how the wheels, sail and wind interact in an imaginary sand boat.", "ar": "سؤال تدريبي خيالي: حلّل كيف تتفاعل العجلات والشراع والرياح في قارب رملي متخيّل."},
+    "checklist": {"en": ["I have selected relevant parts or factors.", "I have examined relationships with supporting evidence.", "I have considered what those relationships imply."], "ar": ["اخترت الأجزاء أو العوامل المناسبة.", "فحصت العلاقات بأدلة داعمة.", "نظرت فيما يترتب على تلك العلاقات."]},
+    "questions": {"en": ["How do the parts influence each other?", "What pattern or consequence is supported by the evidence?"], "ar": ["كيف تؤثر الأجزاء بعضها في بعض؟", "ما النمط أو النتيجة التي تدعمها الأدلة؟"]},
+    "contrast": {"en": "Explain clarifies how or why. Analyse examines parts and relationships. Evaluate uses evidence and criteria to reach a judgment; analysis alone does not guarantee that judgment.", "ar": "توضح «اشرح» كيف أو لماذا. وتفحص «حلّل» الأجزاء والعلاقات. وتستخدم «قيّم» الأدلة والمعايير للوصول إلى حكم؛ والتحليل وحده لا يضمن تقديم هذا الحكم."}
+  },
+  {
+    "id": "justify",
+    "aliases": ["justify", "برر"],
+    "name": {"en": "Justify", "ar": "برّر"},
+    "definition": {"en": "Give supported reasons for a choice, conclusion or action. Show why it fits the purpose and context.", "ar": "قدّم أسباباً مدعومة لاختيار أو استنتاج أو إجراء. وضّح لماذا يناسب الغرض والسياق."},
+    "evidence": {"en": "Relevant evidence, explicit reasons and consideration of alternatives or limitations can support a justification.", "ar": "قد تدعم التبرير أدلة مرتبطة بالمطلوب وأسباب واضحة ونظر في البدائل أو الحدود."},
+    "example": {"en": "Fictional practice prompt: justify choosing one pretend umbrella for a toy expedition to a make-believe windy island.", "ar": "سؤال تدريبي خيالي: برّر اختيار مظلة متخيّلة لرحلة ألعاب إلى جزيرة خيالية كثيرة الرياح."},
+    "checklist": {"en": ["I have made the choice or conclusion clear.", "My reasons use evidence relevant to the purpose.", "I have considered a relevant alternative or limitation."], "ar": ["أوضحت الاختيار أو الاستنتاج.", "تستند أسبابي إلى أدلة مناسبة للغرض.", "نظرت في بديل مناسب أو أحد الحدود."]},
+    "questions": {"en": ["Why is this choice defensible in this context?", "What evidence might challenge my reasons?"], "ar": ["لماذا يمكن الدفاع عن هذا الاختيار في هذا السياق؟", "ما الأدلة التي قد تتحدى أسبابي؟"]},
+    "contrast": {"en": "Explain makes reasons understandable. Justify supports why a particular choice is defensible; an unsupported preference is not the same thing.", "ar": "تجعل «اشرح» الأسباب مفهومة. وتدعم «برّر» لماذا يمكن الدفاع عن اختيار محدد؛ والتفضيل غير المدعوم ليس الشيء نفسه."}
+  },
+  {
+    "id": "discuss",
+    "aliases": ["discuss", "ناقش"],
+    "name": {"en": "Discuss", "ar": "ناقش"},
+    "definition": {"en": "Explore relevant aspects or perspectives of an issue with reasons and evidence. Consider how the views relate to the question.", "ar": "استكشف الجوانب أو وجهات النظر المناسبة حول موضوع باستخدام الأسباب والأدلة. انظر في صلة الآراء بالسؤال."},
+    "evidence": {"en": "Supported viewpoints, examples and thoughtful consideration of strengths or limitations can help. Follow the brief on whether a conclusion is requested.", "ar": "قد تفيد وجهات النظر المدعومة والأمثلة والنظر المتأني في نقاط القوة أو الحدود. اتبع الموجز بشأن طلب استنتاج من عدمه."},
+    "example": {"en": "Fictional practice prompt: discuss different views on whether an imaginary village should hold a midnight kite festival.", "ar": "سؤال تدريبي خيالي: ناقش آراء مختلفة حول إقامة مهرجان طائرات ورقية في منتصف الليل بقرية خيالية."},
+    "checklist": {"en": ["I have considered relevant aspects or viewpoints.", "I have supported them rather than only stating opinions.", "I have checked the conclusion and scope required by the brief."], "ar": ["نظرت في جوانب أو وجهات نظر مناسبة.", "دعمتها بدلاً من ذكر الآراء فقط.", "تحققت من الاستنتاج والنطاق المطلوبين في الموجز."]},
+    "questions": {"en": ["Which perspective have I not considered?", "How strong is the evidence for each view?"], "ar": ["ما وجهة النظر التي لم أنظر فيها؟", "ما مدى قوة الأدلة لكل رأي؟"]},
+    "contrast": {"en": "Discuss explores supported perspectives, not a conversation transcript or a list of opinions. Compare focuses on matched similarities and differences; Evaluate focuses on a supported judgment.", "ar": "تستكشف «ناقش» وجهات نظر مدعومة، وليست نص محادثة أو قائمة آراء. وتركز «قارن» على التشابه والاختلاف المتقابلين؛ وتركز «قيّم» على حكم مدعوم."}
+  },
+  {
+    "id": "demonstrate",
+    "aliases": ["demonstrate", "اظهر", "اعرض", "وضح"],
+    "name": {"en": "Demonstrate", "ar": "أظهر / اعرض عملياً"},
+    "definition": {"en": "Show a skill, understanding or process in action or through a suitable worked illustration. The teacher's brief determines the acceptable form.", "ar": "أظهر مهارة أو فهماً أو عملية أثناء التطبيق أو من خلال عرض توضيحي مناسب. يحدد موجز المعلم الشكل المقبول."},
+    "evidence": {"en": "Observable steps, a product, a demonstration record or another form specified by the teacher may be appropriate. This app does not assess practical performance.", "ar": "قد تناسب المطلوب خطوات قابلة للملاحظة أو منتج أو سجل عرض عملي أو شكل آخر يحدده المعلم. لا يقيّم هذا التطبيق الأداء العملي."},
+    "example": {"en": "Fictional practice prompt: demonstrate how to fold a pretend map for an imaginary treasure hunt.", "ar": "سؤال تدريبي خيالي: اعرض كيف تطوي خريطة متخيّلة للبحث عن كنز خيالي."},
+    "checklist": {"en": ["I have checked what form of demonstration the teacher accepts.", "The steps or skill can be observed or evidenced.", "I have not assumed that a written claim proves performance."], "ar": ["تحققت من شكل العرض الذي يقبله المعلم.", "يمكن ملاحظة الخطوات أو المهارة أو تقديم دليل عليها.", "لم أفترض أن الادعاء المكتوب يثبت الأداء."]},
+    "questions": {"en": ["What could someone actually observe or verify?", "Does the brief ask for practical evidence beyond this PDF?"], "ar": ["ما الذي يستطيع شخص ملاحظته أو التحقق منه فعلاً؟", "هل يطلب الموجز أدلة عملية تتجاوز ملف PDF هذا؟"]},
+    "contrast": {"en": "Explain tells how or why; Demonstrate shows it in an appropriate form. 'وضّح' can mean either in Arabic. Do not infer the required evidence format without the teacher's context.", "ar": "تبيّن «اشرح» كيف أو لماذا؛ وتُظهر «اعرض عملياً» ذلك بشكل مناسب. قد تعني «وضّح» أياً منهما بالعربية. لا تستنتج شكل الأدلة المطلوب دون سياق المعلم."}
+  },
+  {
+    "id": "assess",
+    "aliases": ["assess", "قدر", "قيم"],
+    "name": {"en": "Assess", "ar": "قدّر / قيّم في السياق"},
+    "definition": {"en": "Consider the importance, extent or value of something using relevant evidence and a reasoned judgment. The intended emphasis depends on the brief.", "ar": "انظر في أهمية شيء أو مداه أو قيمته باستخدام أدلة مناسبة وحكم معلل. يعتمد التركيز المقصود على الموجز."},
+    "evidence": {"en": "Relevant criteria for judgment, evidence for different factors and acknowledgment of uncertainty can support an assessment.", "ar": "قد تدعم التقديرَ جوانب مناسبة للحكم وأدلة للعوامل المختلفة وإقرار بما هو غير مؤكد."},
+    "example": {"en": "Fictional practice prompt: assess how important shelter would be for imaginary paper creatures in a pretend rainstorm.", "ar": "سؤال تدريبي خيالي: قدّر أهمية المأوى لكائنات ورقية متخيّلة في عاصفة مطر خيالية."},
+    "checklist": {"en": ["I have made the basis of my judgment clear.", "My judgment is connected to relevant evidence.", "I have considered limitations and the teacher's intended meaning."], "ar": ["أوضحت الأساس الذي يقوم عليه حكمي.", "يرتبط حكمي بأدلة مناسبة.", "نظرت في الحدود والمعنى الذي يقصده المعلم."]},
+    "questions": {"en": ["What makes this factor important in this context?", "What evidence could change my judgment?"], "ar": ["ما الذي يجعل هذا العامل مهماً في هذا السياق؟", "ما الأدلة التي قد تغيّر حكمي؟"]},
+    "contrast": {"en": "Assess and Evaluate overlap and may both be translated as 'قيّم'. There is no universal separation or grade level implied here. Check how the teacher and unit use the terms.", "ar": "تتداخل Assess وEvaluate وقد تُترجمان كلتاهما إلى «قيّم». لا يعني هذا الدليل فصلاً ثابتاً بينهما أو مستوى درجة معيناً. تحقق من استخدام المعلم والوحدة للمصطلحين."}
+  },
+  {
+    "id": "evaluate",
+    "aliases": ["evaluate", "قيم"],
+    "name": {"en": "Evaluate", "ar": "قيّم"},
+    "definition": {"en": "Weigh evidence about strengths, limitations or suitability against relevant criteria and reach a supported judgment.", "ar": "وازن الأدلة المتعلقة بنقاط القوة أو الحدود أو الملاءمة بالاستناد إلى جوانب مناسبة، ثم توصل إلى حكم مدعوم."},
+    "evidence": {"en": "Clear judgment criteria, evidence on strengths and limitations, and a reasoned conclusion can support evaluation.", "ar": "قد تدعم التقييمَ جوانب واضحة للحكم وأدلة على نقاط القوة والحدود واستنتاجات معللة."},
+    "example": {"en": "Fictional practice prompt: evaluate an imaginary star-shaped tent for a toy explorer using shelter and ease of carrying as comparison points.", "ar": "سؤال تدريبي خيالي: قيّم خيمة متخيّلة على شكل نجمة لمستكشف من الألعاب، بالنظر إلى الحماية وسهولة الحمل."},
+    "checklist": {"en": ["I have stated the basis for judging suitability or value.", "I have weighed relevant strengths and limitations.", "My conclusion follows from evidence rather than preference alone."], "ar": ["بيّنت أساس الحكم على الملاءمة أو القيمة.", "وازنت نقاط القوة والحدود المناسبة.", "يتبع استنتاجي الأدلة ولا يعتمد على التفضيل وحده."]},
+    "questions": {"en": ["Why does the evidence support this judgment?", "Would a different context change the conclusion?"], "ar": ["لماذا تدعم الأدلة هذا الحكم؟", "هل سيغيّر سياق مختلف الاستنتاج؟"]},
+    "contrast": {"en": "Analyse examines relationships; Evaluate weighs their significance to support a judgment. Assess overlaps with Evaluate: 'قيّم' alone cannot safely distinguish them. Your teacher's interpretation is authoritative.", "ar": "تفحص «حلّل» العلاقات؛ وتوازن «قيّم» أهميتها لدعم حكم. تتداخل Assess مع Evaluate؛ ولا تكفي «قيّم» وحدها للتمييز الآمن بينهما. تفسير معلمك هو المرجع."}
+  }
+]

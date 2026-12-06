@@ -3,7 +3,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from frontend import home, student, teacher, history, dashboards, progress
+from frontend import home, student, teacher, history, dashboards, progress, criteria_guide
 from frontend.components import text
 from frontend.components import refresh_analysis_config, retain_inputs
 from frontend.account import error_message, logout, sign_in
@@ -39,7 +39,7 @@ with st.sidebar:
     st.session_state["language"] = language
     pages = ["home"]
     if user:
-        pages += (["student_dashboard", "student", "history", "progress"]
+        pages += (["student_dashboard", "student", "history", "progress", "criteria_guide"]
                   if user["role"] == "student" else ["teacher_dashboard", "teacher"])
         st.caption(text("Account ID", "معرّف الحساب"))
         st.code(str(user["id"]), language=None)
@@ -66,7 +66,8 @@ with st.sidebar:
               "history": text("My history", "سجلي"), "teacher": text("Teacher", "المعلم"),
               "student_dashboard": text("Student Dashboard", "لوحة الطالب"),
               "teacher_dashboard": text("Teacher Dashboard", "لوحة المعلم"),
-              "progress": text("Progress Tracking", "تتبع التقدم")}
+              "progress": text("Progress Tracking", "تتبع التقدم"),
+              "criteria_guide": text("Understand Your Criteria", "افهم معاييرك")}
     role = user["role"] if user else None
     if (st.session_state.get("compass_nav_role") != role
             or st.session_state.get("compass_navigation") not in pages):
@@ -95,7 +96,8 @@ if page != "student":
     retain_inputs()
 {"home": home.render, "student": student.render, "teacher": teacher.render,
  "history": history.render, "student_dashboard": dashboards.render_student,
- "teacher_dashboard": dashboards.render_teacher, "progress": progress.render}[page]()
+ "teacher_dashboard": dashboards.render_teacher, "progress": progress.render,
+ "criteria_guide": criteria_guide.render}[page]()
 st.divider()
 st.caption(text(
     "BTEC Compass · Developed by Team Zenith · Review support, not an official assessment.",
