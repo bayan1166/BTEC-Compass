@@ -158,6 +158,49 @@ consent. Reset and account-state clearing remove preview data as well. Viewing
 the preview never grants consent or sends an analysis request. Live student
 authorization is rechecked before extraction and before storing the result.
 
+## Student and Teacher dashboards
+
+After Google sign-in, each role opens its protected overview. Existing Home,
+Student, My history and Teacher pages remain available as appropriate. Student
+Dashboard links to New Review, Review History and Progress Tracking; the Teacher
+Dashboard links to the existing inbox and individual feedback editors.
+
+- Student totals count all owned saved reviews, distinct reviews shared with
+  **currently authorized linked teachers**, and returned feedback entries from
+  those teachers. Draft feedback is never included. Recent activity is limited
+  to five reviews and five returned feedback entries.
+- Teacher totals cover only the exact current-link/generation scope used by the
+  existing inbox. Private/unshared reviews, unrelated accounts, old link
+  generations and disabled students are excluded. A private draft remains
+  pending until the teacher explicitly returns feedback.
+- Evidence summaries display integer counts for Evidence Found, Partial
+  Evidence, Missing Evidence and Unable to Assess. Mock placeholders are
+  unassessed, not findings. These are not grades, achievement percentages,
+  scores or predictions.
+
+Progress Tracking pages through saved review summaries in chronological order.
+Each entry shows its title, mode, guidance language, criteria-set fingerprint and
+evidence counts. Different assignments/criteria are not connected into a trend.
+Comparisons can select owned reviews from any history page, not just the first
+20. Existing saved payloads are immutable and are never recalculated by opening
+a dashboard.
+
+Because existing records have no separate assignment identifier, matching titles
+alone do **not** establish comparability. A comparison requires identical titles,
+the exact complete set of criterion IDs/descriptions (order-independent), real
+reviews in the same guidance language, and explicit confirmation that the two
+records really are revisions of the same assignment. Changing either selected
+review clears that confirmation. Different titles or criteria cannot be
+overridden by confirmation. Only before/after counts and signed count changes
+are displayed; no overall achievement score is calculated.
+
+`backend/dashboard.py` performs guarded, read-only queries using existing
+authorization/services and tables; `backend/evidence_progress.py` owns pure
+count/comparison rules. `frontend/dashboards.py`, `frontend/progress.py` and
+`frontend/dashboard_components.py` own bilingual presentation.
+`frontend/navigation.py` only changes navigation targets; it never grants access.
+There are no schema changes, provider calls or cross-user caches in these views.
+
 ## PDF extraction and limitations
 
 PyMuPDF opens and closes the PDF **in memory**. Empty, header-only, non-PDF,

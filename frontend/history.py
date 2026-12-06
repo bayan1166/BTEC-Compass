@@ -67,6 +67,10 @@ def pagination(namespace, rows):
 @protected("student")
 def render():
     access, _ = identity.current_access("student")
+    target = st.session_state.pop("dashboard_history_target", None)
+    if target:
+        from backend.dashboard import review_history_page
+        st.session_state["history_page"] = review_history_page(access, target)
     page_header(text("PRIVATE / HISTORY", "خاص / السجل"), text("My history", "سجلي"),
                 text("Saved reviews stay unchanged when analysis inputs change.",
                      "لا تتغير المراجعات المحفوظة عند تغيير مدخلات التحليل."), "history")
@@ -78,6 +82,7 @@ def render():
         return
     options = {str(r["id"]): r for r in visible}
     selected = st.selectbox(text("Saved review", "المراجعة المحفوظة"), list(options),
+                            index=list(options).index(target) if target in options else 0,
                             format_func=lambda value: f'{options[value]["title"]} · {options[value]["created_at"].isoformat()}')
     row = reviews.read(access, selected)
     literal(row["title"])

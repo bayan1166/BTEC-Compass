@@ -51,6 +51,16 @@ the application.
 **How to apply:** Block connection operations and mock the provider boundary in
 UI tests. A direct synchronous backend check can prohibit socket construction.
 
+Retain uploader-backed widget state only on routes that do not render that
+uploader. Streamlit 1.68 forbids assigning an uploader's session-state key on the
+same run in which the uploader is instantiated.
+
+**Why:** A global navigation-retention hook can preserve data on overview pages
+yet break the upload page itself, even when it assigns an existing value to itself.
+
+**How to apply:** Exercise a round trip from the actual app router into an overview
+and back to the uploader, not only isolated renderer harnesses.
+
 Stage all Streamlit form field changes and submit before calling AppTest.run().
 
 **Why:** In Streamlit 1.68, running the script between editing a form control and

@@ -26,7 +26,9 @@ def render():
         st.info(text("No shared submissions on this page.", "لا توجد تسليمات مشتركة في هذه الصفحة."))
         return
     options = {str(r["id"]): r for r in visible}
+    target = st.session_state.pop("dashboard_submission_target", None)
     selected = st.selectbox(text("Shared submission", "التسليم المشترك"), list(options),
+                             index=list(options).index(target) if target in options else 0,
                             format_func=lambda value: options[value]["title"])
     row = feedback.read(access, selected)
     literal(row["title"])

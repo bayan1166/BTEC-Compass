@@ -3,9 +3,9 @@ from pathlib import Path
 
 import streamlit as st
 
-from frontend import home, student, teacher, history
+from frontend import home, student, teacher, history, dashboards, progress
 from frontend.components import text
-from frontend.components import refresh_analysis_config
+from frontend.components import refresh_analysis_config, retain_inputs
 from frontend.account import error_message, logout, sign_in
 from backend import identity
 from backend.workflow_db import WorkflowError
@@ -39,7 +39,8 @@ with st.sidebar:
     st.session_state["language"] = language
     pages = ["home"]
     if user:
-        pages += ["student", "history"] if user["role"] == "student" else ["teacher"]
+        pages += (["student_dashboard", "student", "history", "progress"]
+                  if user["role"] == "student" else ["teacher_dashboard", "teacher"])
         st.caption(text("Account ID", "معرّف الحساب"))
         st.code(str(user["id"]), language=None)
         st.caption(text("Student", "الطالب") if user["role"] == "student" else text("Teacher", "المعلم"))
@@ -62,10 +63,20 @@ with st.sidebar:
                 except WorkflowError as exc:
                     st.error(error_message(exc))
     labels = {"home": text("Home", "الرئيسية"), "student": text("Student", "الطالب"),
-              "history": text("My history", "سجلي"), "teacher": text("Teacher", "المعلم")}
+              "history": text("My history", "سجلي"), "teacher": text("Teacher", "المعلم"),
+              "student_dashboard": text("Student Dashboard", "لوحة الطالب"),
+              "teacher_dashboard": text("Teacher Dashboard", "لوحة المعلم"),
+              "progress": text("Progress Tracking", "تتبع التقدم")}
+    role = user["role"] if user else None
+    if (st.session_state.get("compass_nav_role") != role
+            or st.session_state.get("compass_navigation") not in pages):
+        st.session_state["compass_navigation"] = (
+            "student_dashboard" if role == "student" else
+            "teacher_dashboard" if role == "teacher" else "home")
+        st.session_state["compass_nav_role"] = role
     page = st.radio(
         text("Navigation", "التنقل"),
-        pages, format_func=labels.__getitem__,
+        pages, format_func=labels.__getitem__, key="compass_navigation",
     )
     st.info(text("Offline mock or consented Gemini review", "تجربة دون اتصال أو مراجعة Gemini بموافقة"))
     st.caption(text(
@@ -77,8 +88,14 @@ with st.sidebar:
 direction = "rtl" if language == "العربية" else "ltr"
 css = (Path(__file__).parent / "frontend" / "styles.css").read_text()
 st.markdown(f"<style>{css.replace('__DIRECTION__', direction)}</style>", unsafe_allow_html=True)
+# Retain widget-backed work only on routes where its uploader is NOT rendered.
+# Reassigning an uploader's key on its own route is forbidden by Streamlit.
+# Account revocation/identity-switch cleanup has already run above.
+if page != "student":
+    retain_inputs()
 {"home": home.render, "student": student.render, "teacher": teacher.render,
- "history": history.render}[page]()
+ "history": history.render, "student_dashboard": dashboards.render_student,
+ "teacher_dashboard": dashboards.render_teacher, "progress": progress.render}[page]()
 st.divider()
 st.caption(text(
     "BTEC Compass · Developed by Team Zenith · Review support, not an official assessment.",
