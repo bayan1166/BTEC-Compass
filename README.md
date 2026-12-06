@@ -138,6 +138,26 @@ Real downloads are named `btec-compass-ai-evidence-review.json`; mock downloads
 are named `btec-compass-mock-results.json`. Status values distinguish them inside
 the unchanged payload as well.
 
+## Optional local PDF text preview
+
+In the protected Student workspace, select **Real Gemini evidence review** and
+choose a PDF. **Preview PDF text locally** appears before the Gemini consent
+checkbox. It does not require entered criteria, Gemini credentials or consent,
+and does not call the analyzer or any external provider.
+
+The preview uses the existing bounded parser and displays complete extracted
+text with original page numbers, including blank pages. Arabic and English text
+are escaped, direction-aware and whitespace-preserving. No OCR or partial
+extraction fallback is added. All existing upload, page and extraction limits
+still apply; a local preview is not a review or proof of model-input eligibility.
+
+Preview text stays in this browser session's server memory only, outside the
+seven-field review payload and saved/exported reviews. Changing the PDF,
+criteria, analysis mode or relevant configuration clears both preview and
+consent. Reset and account-state clearing remove preview data as well. Viewing
+the preview never grants consent or sends an analysis request. Live student
+authorization is rechecked before extraction and before storing the result.
+
 ## PDF extraction and limitations
 
 PyMuPDF opens and closes the PDF **in memory**. Empty, header-only, non-PDF,

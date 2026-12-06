@@ -7,6 +7,7 @@ from backend.errors import ReviewError
 from backend import identity
 from backend.workflow_db import WorkflowError
 from frontend.account import checked_bytes, protected
+from frontend.pdf_preview import render_pdf_preview
 from frontend.components import (
     assignment_upload_key, clear_review, empty_state, literal, page_header, readiness,
     render_results, session_reset_controls, stepper, text, valid_results,
@@ -175,6 +176,10 @@ def render() -> None:
         st.session_state["consent_context"] = current_input
     consent = False
     if is_real:
+        render_pdf_preview(
+            pdf_bytes, current_input,
+            available=uploaded is not None and pdf_error is None,
+        )
         st.caption(text(
             "Google Gemini API terms: https://ai.google.dev/gemini-api/terms . "
             "Consent applies only to the current PDF, criteria and configuration; changing them revokes it.",

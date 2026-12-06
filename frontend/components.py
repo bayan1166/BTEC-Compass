@@ -92,9 +92,16 @@ def clear_review() -> None:
     st.session_state.pop("_save_key", None)
 
 
+def clear_pdf_preview() -> None:
+    """Release extracted source text from this session; never persist it."""
+    st.session_state.pop("pdf_text_preview", None)
+    st.session_state.pop("pdf_text_preview_context", None)
+
+
 def invalidate_analysis() -> None:
     """Input/mode/config changes revoke consent before its widget is rendered."""
     clear_review()
+    clear_pdf_preview()
     st.session_state.pop("analysis_consent", None)
     st.session_state.pop("consent_context", None)
 
