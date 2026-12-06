@@ -14,3 +14,17 @@ mtime_ms = 1796501018903
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:ed39596e-74b1-4476-bffa-84e0211ab6aa/b4868342-3f98-467b-b68e-a25fdb9c1fc2/b920d857-e8eb-4bfd-9bc1-8c6584722405"
 storage_version_token = "1796501037992638"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "-WGwhC1vKb7na1FyG8aR5"
+uri = "file://docs/final-integration-verification.md"
+type = "text"
+title = "BTEC Compass — Final verification report"
+description = "83 tests passed, live synthetic Gemini check, data-preservation results, limitations and stable checkpoint."
+logical_id = "1f7c14a9-d6ec-4900-9a89-e884d23a295f"
+content_hash = "sha256:f07d9358023274c6ea5818a2d24c5f37298e8f334cae61a5d54246ddbf592670"
+size = 9565
+mtime_ms = 1796586802547
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:ed39596e-74b1-4476-bffa-84e0211ab6aa/1f7c14a9-d6ec-4900-9a89-e884d23a295f/7a044a28-980c-466b-ba72-59d855870ca8"
+storage_version_token = "1796586848991854"
+content_type = "text/markdown"
