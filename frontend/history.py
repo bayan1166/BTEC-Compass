@@ -12,14 +12,14 @@ DISCLOSURE_EN = (
     "Saving persists criterion text, evidence quotations, page references, missing requirements, "
     "improvement guidance, assignment title and workflow metadata in your private history until you delete it. "
     "Quotations are document content. Linked teachers see a saved review only after you explicitly share it. "
-    "Original PDFs, filenames and full extracted text are never stored. Saving is separate from Gemini consent. "
+    "Original PDFs, filenames and full extracted text are never stored. Saving is separate from Gemini or OpenAI analysis consent. "
     "AI guidance is an immutable snapshot, not teacher feedback or a grade."
 )
 DISCLOSURE_AR = (
     "يحفظ هذا الإجراء نص المعايير واقتباسات الأدلة ومراجع الصفحات والمتطلبات الناقصة وإرشادات التحسين "
     "وعنوان الواجب وبيانات سير العمل في سجلك الخاص حتى تحذفه. الاقتباسات محتوى من المستند. "
     "لا يرى المعلمون المرتبطون المراجعة إلا بعد مشاركتها صراحةً. لا يُخزّن PDF الأصلي أو اسم الملف "
-    "أو النص المستخرج كاملاً. الحفظ مستقل عن موافقة Gemini. إرشادات الذكاء الاصطناعي لقطة ثابتة "
+    "أو النص المستخرج كاملاً. الحفظ مستقل عن موافقة Gemini أو OpenAI للتحليل. إرشادات الذكاء الاصطناعي لقطة ثابتة "
     "وليست ملاحظات المعلم أو درجة."
 )
 

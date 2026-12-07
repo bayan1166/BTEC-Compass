@@ -52,7 +52,40 @@ In this workspace, retain uv and the frozen lockfile. Production build and run
 both select the project-local `.pythonlibs` environment; the production launcher
 uses `uv run --frozen --no-sync python artifacts/btec-compass/run.py`.
 
-## Gemini configuration
+## Active provider: Replit-managed OpenAI
+
+The application uses `BTEC_AI_PROVIDER=openai` and `OPENAI_MODEL=gpt-6-luna`.
+Replit provisions `AI_INTEGRATIONS_OPENAI_BASE_URL` and
+`AI_INTEGRATIONS_OPENAI_API_KEY`; use both together, never a personal key.
+Requests consume existing Replit credits at provider rates. No automatic
+recharge, credit purchase, model substitution or mock fallback is implemented.
+
+The same `analyze_assignment(pdf_bytes, criteria)` boundary and strict seven-field
+contract apply. OpenAI's root-object JSON wrapper is internal and removed before
+the unchanged evidence/page validator. Explicit input-bound consent is required.
+All extracted text, page numbers and criteria are processed by Replit and OpenAI;
+PDF bytes, filenames and images are not uploaded. Requests set `store=False`,
+but this does not promise zero provider retention: institutional permission and
+the providers' data-use/retention terms still apply. Local preview remains local.
+See https://openai.com/policies/business-terms/ and
+https://openai.com/policies/api-data-usage-policies/ .
+
+SDK retries are disabled. At most three attempts fit within the existing total
+deadline, only for explicit 429/503 rejections or pre-send connection failures.
+Ambiguous timeouts and unverifiable responses are never automatically replayed.
+Live role/session checks remain in place before transmission and on retries.
+
+The database pool checks connection health before checkout, discarding connections
+terminated by PostgreSQL before application transactions start. Transactions are
+not replayed, schema is not modified, and no records or permissions are changed.
+Production recovery requires owner-initiated republishing and signed-in verification;
+a development synthetic result is not proof of production functionality.
+
+Legacy Gemini regression tests can be run with:
+`BTEC_AI_PROVIDER=gemini python -m unittest discover -s tests -v`.
+New managed-OpenAI tests explicitly select their provider.
+
+## Legacy Gemini configuration (inactive when OpenAI is selected)
 
 In Replit, open **Tools → Secrets → New Secret**, add `GEMINI_API_KEY`, and
 restart the BTEC Compass workflow after configuration changes. Never put a key

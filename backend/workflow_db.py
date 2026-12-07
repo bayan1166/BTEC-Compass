@@ -21,6 +21,7 @@ def pool():
         database_failure(configured=False)
         raise WorkflowError("unavailable")
     result = ConnectionPool(url, min_size=0, max_size=5, timeout=5,
+                            check=ConnectionPool.check_connection,
                             kwargs={"row_factory": dict_row, "connect_timeout": 5},
                             open=True)
     atexit.register(result.close)

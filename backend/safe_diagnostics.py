@@ -19,8 +19,10 @@ PROVIDER_REASONS = frozenset({
 })
 
 
-def provider_failure(exc):
-    code = getattr(exc, "code", None)
+def provider_failure(exc, *, provider="gemini"):
+    code = getattr(exc, "status_code", None)
+    if not isinstance(code, int):
+        code = getattr(exc, "code", None)
     code = code if type(code) is int and 100 <= code <= 599 else None
     body = getattr(exc, "response_json", None)
     body = body.get("error", body) if isinstance(body, dict) else {}
@@ -43,7 +45,8 @@ def provider_failure(exc):
         "ValidationError", "TypeError", "ValueError", "RuntimeError",
     } else "UNSPECIFIED"
     # No message, URL, headers, metadata, payload or exception interpolation.
-    LOGGER.warning("BTEC_GEMINI_FAILURE http_status=%s provider_status=%s reason=%s category=%s",
+    prefix = "BTEC_OPENAI_FAILURE" if provider == "openai" else "BTEC_GEMINI_FAILURE"
+    LOGGER.warning(prefix + " http_status=%s provider_status=%s reason=%s category=%s",
                    code, status, reason, category)
 
 

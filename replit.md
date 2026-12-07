@@ -8,8 +8,8 @@ Python/Streamlit foundation for bilingual assignment-review support. Tagline: Kn
 - The registered `artifacts/btec-compass: web` workflow launches the same root app through its Python launcher.
 - `README.md` documents the shared seven-field JSON contract and Frontend, Backend and Testing ownership.
 - Use `backend.ai_analyzer.analyze_assignment(pdf_bytes, criteria)` as the sole analysis interface.
-- Offline mock by default; real Gemini is permitted only in an explicit input-bound consent scope. Never silently fall back to mock after real errors.
-- No official criteria, assignment answers or grades. See README for Gemini configuration, limits and privacy.
+- Offline mock by default; real AI is permitted only in an explicit input-bound consent scope. The active provider is Replit-managed OpenAI; legacy Gemini remains explicitly selectable, never an automatic fallback. Never silently fall back to mock after real errors.
+- No official criteria, assignment answers or grades. See README for AI configuration, limits and privacy.
 - The owner approved Streamlit native Google OIDC plus existing development PostgreSQL. No React/auth bridge or custom passwords.
 - Arabic RTL and English are supported. Uploaded PDFs and full text remain session-local. Explicit save persists immutable seven-field review snapshots, never PDFs or filenames.
 - All new accounts are students. Teacher roles and student–teacher links are operator-only; see `docs/security-workflow.md`.

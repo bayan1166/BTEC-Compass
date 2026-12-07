@@ -1,4 +1,5 @@
 """Public failures contain only fixed, bilingual, actionable messages."""
+import os
 
 
 class ReviewError(ValueError):
@@ -61,4 +62,15 @@ def failure(code: str) -> ReviewError:
         "service": ("Gemini could not complete the request. Check service/model availability and retry later. No mock review was substituted.",
                     "تعذر على Gemini إكمال الطلب. تحقق من توفر الخدمة والنموذج وحاول لاحقاً. لم تُستبدل النتائج بمراجعة تجريبية."),
     }
-    return ReviewError(code, *messages[code])
+    selected = messages[code]
+    if os.environ.get("BTEC_AI_PROVIDER", "gemini").strip().lower() == "openai":
+        selected = tuple(message.replace("GEMINI_MODEL", "OPENAI_MODEL")
+                         .replace("GEMINI_API_KEY", "AI_INTEGRATIONS_OPENAI_API_KEY")
+                         .replace("Gemini", "OpenAI").replace("generateContent", "structured JSON")
+                         for message in selected)
+        if code == "credentials":
+            selected = (
+                "Managed OpenAI access is unavailable. Ask the operator to check Replit AI Integrations provisioning, access and credits.",
+                "الوصول إلى OpenAI المُدار غير متاح. اطلب من المسؤول التحقق من إعداد تكامل Replit وصلاحيات الوصول والرصيد.",
+            )
+    return ReviewError(code, *selected)

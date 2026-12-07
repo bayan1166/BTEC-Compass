@@ -82,6 +82,9 @@ def request_budget(contents: str) -> int:
 
 
 def generate_review(contents: str, config: ReviewConfig) -> object:
+    if config.provider == "openai":
+        from backend.openai_transport import generate_review as managed_review
+        return managed_review(contents, config)
     if not config.model:
         raise failure("config")
     if request_budget(contents) > config.max_input_bytes:

@@ -8,3 +8,4 @@
 - [PDF readiness policy](pdf-readiness-policy.md) — Readability is not evidence assessment; strict rejection avoids silently recovering incomplete source content.
 - [Production account boundary](production-account-boundary.md) — Confirm production identities and owner approval; never assume development roles or links transferred.
 - [Publishing install order](publishing-install-order.md) — The root pip installer can ignore the hosting flag; keep uv authoritative and build/run in one local environment.
+- [Managed AI budget boundary](managed-ai-budget.md) — Owner authorized Replit-managed OpenAI with existing credits only; no credit purchases, automatic recharge or paid-service upgrades.

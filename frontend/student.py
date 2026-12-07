@@ -3,6 +3,7 @@ from hashlib import sha256
 from datetime import datetime, timezone
 from contextlib import nullcontext
 from math import ceil
+import os
 import streamlit as st
 
 from backend.ai_analyzer import analyze_assignment, real_analysis
@@ -62,17 +63,23 @@ def render() -> None:
                     format_func=mode_labels.__getitem__, key="analysis_mode",
                     on_change=invalidate_analysis, horizontal=True)
     is_real = mode == "real"
+    managed = os.environ.get("BTEC_AI_PROVIDER", "gemini").strip().lower() == "openai"
+    provider = "OpenAI via Replit AI Integrations" if managed else "Google Gemini"
+    provider_ar = "OpenAI عبر تكامل Replit للذكاء الاصطناعي" if managed else "Google Gemini"
+    processor = "Replit and OpenAI" if managed else "Google"
+    processor_ar = "Replit وOpenAI" if managed else "Google"
+    terms = "https://openai.com/policies/business-terms/" if managed else "https://ai.google.dev/gemini-api/terms"
     st.info(text(
         "Real mode sends all extracted assignment text, actual page numbers and your supplied criteria "
-        "(including local IDs) to Google Gemini only after your consent and a click on Analyze. "
-        "The PDF file, filename and images are not sent. Google processes this data under its API terms; "
-        "check your institution's rules and Google's data-use/retention terms first. Do not send confidential "
+        f"(including local IDs) to {provider} only after your consent and a click on Analyze. "
+        f"The PDF file, filename and images are not sent. {processor} process this data under their API terms; "
+        "check your institution's rules and the processors' data-use/retention terms first. Do not send confidential "
         "student information. Results can be wrong; this is learning guidance, not official grading. "
         "Scans, images and vector graphics are unsupported; export a fully text-based PDF.",
         "يرسل الوضع الحقيقي جميع نصوص الواجب المستخرجة وأرقام الصفحات الفعلية والمعايير المقدمة "
-        "(بما فيها المعرفات المحلية) إلى Google Gemini بعد موافقتك والضغط على التحليل فقط. "
-        "لا يُرسل ملف PDF أو اسمه أو الصور. تعالج Google البيانات وفق شروط API؛ "
-        "تحقق أولاً من قواعد مؤسستك وشروط استخدام البيانات والاحتفاظ بها لدى Google. "
+        f"(بما فيها المعرفات المحلية) إلى {provider_ar} بعد موافقتك والضغط على التحليل فقط. "
+        f"لا يُرسل ملف PDF أو اسمه أو الصور. تعالج {processor_ar} البيانات وفق شروط API؛ "
+        "تحقق أولاً من قواعد مؤسستك وشروط استخدام البيانات والاحتفاظ بها لدى الجهات المعالجة. "
         "لا ترسل معلومات طلاب سرية. قد تخطئ النتائج؛ هذه إرشادات تعلم وليست درجات رسمية. "
         "المسح الضوئي والصور والرسومات المتجهة غير مدعومة؛ صدّر PDF نصياً بالكامل.",
     ) if is_real else text(
@@ -203,14 +210,14 @@ def render() -> None:
             available=uploaded is not None and pdf_error is None,
         )
         st.caption(text(
-            "Google Gemini API terms: https://ai.google.dev/gemini-api/terms . "
+            f"Provider API terms: {terms} . "
             "Consent applies only to the current PDF, criteria and configuration; changing them revokes it.",
-            "شروط Google Gemini API: https://ai.google.dev/gemini-api/terms . "
+            f"شروط API لمزود الخدمة: {terms} . "
             "تنطبق الموافقة على PDF والمعايير والإعدادات الحالية فقط؛ تغييرها يلغي الموافقة.",
         ))
         consent = st.checkbox(text(
-            "I consent to send this assignment's extracted text, page numbers and criteria to Google Gemini.",
-            "أوافق على إرسال نص هذا الواجب المستخرج وأرقام صفحاته ومعاييره إلى Google Gemini.",
+            f"I consent to send this assignment's extracted text, page numbers and criteria to {provider}.",
+            f"أوافق على إرسال نص هذا الواجب المستخرج وأرقام صفحاته ومعاييره إلى {provider_ar}.",
         ), key="analysis_consent", on_change=clear_review)
     pdf_ready = uploaded is not None and pdf_error is None
     ready_count = int(pdf_ready) + int(bool(descriptions))
