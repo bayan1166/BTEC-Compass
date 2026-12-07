@@ -17,3 +17,17 @@ the latency setting, not proof that reasoning level caused every transient error
 text/JSON eligibility when changing it, never silently substitute models for
 student content, and do not infer a quota problem solely from 503/504 or timeout
 errors. Use synthetic-only checks with explicit user authorization.
+
+## Replay safety
+
+Do not automatically resend ambiguous read/write timeouts or successful but
+unverifiable responses. Only explicit provider rejections and pre-send connection
+failures qualify for bounded recovery. Keep the model explicit; never silently
+switch it to improve latency.
+
+**Why:** Local timeout/cancellation does not establish that Google stopped or
+never processed a generation. Blind replay can duplicate processing and usage.
+
+**How to apply:** Bound the complete transport and recovery waits together,
+respect provider cooldowns for automatic and manual retries, and retain a
+session-local in-flight guard independently of consent/widget callbacks.

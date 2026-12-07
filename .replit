@@ -25,7 +25,7 @@ packages = ["freetype", "gumbo", "harfbuzz", "jbig2dec", "libjpeg_turbo", "mupdf
 [userenv]
 
 [userenv.shared]
-BTEC_TIMEOUT_MS = "90000"
+BTEC_TIMEOUT_MS = "120000"
 GEMINI_MODEL = "gemini-4-hydrogen"
 GEMINI_THINKING_LEVEL = "LOW"
 OIDC_DISCOVERY_URL = "https://accounts.google.com/.well-known/openid-configuration"

@@ -6,6 +6,7 @@ import pymupdf
 from backend.config import load_config
 from backend.errors import ReviewError, failure
 from backend.pdf_runtime import serialized_pdf
+from backend.analysis_runtime import reuse_extraction
 
 
 class PdfValidationError(ReviewError):
@@ -22,6 +23,7 @@ class ParsedPage(TypedDict):
 
 
 @serialized_pdf
+@reuse_extraction
 def parse_pdf(pdf_bytes: bytes) -> list[ParsedPage]:
     """Validate a complete unencrypted text PDF, preserving original page numbers.
 

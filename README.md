@@ -39,7 +39,7 @@ apply. Check institutional permission before sending student content.
 **`GEMINI_MODEL` is required for real analysis**; there is no hardcoded model
 fallback. The verified configuration for this API project is
 `GEMINI_MODEL=gemini-4-hydrogen`, `GEMINI_THINKING_LEVEL=LOW` and
-`BTEC_TIMEOUT_MS=90000`. Model availability is account- and time-dependent.
+`BTEC_TIMEOUT_MS=120000`. Model availability is account- and time-dependent.
 Use a model advertising `generateContent` and verify structured JSON separately:
 model listing success alone does not prove generation eligibility or capacity.
 There is no automatic model substitution or offline fallback after a real error.
@@ -80,12 +80,20 @@ request are checked locally before a network call. Nothing is silently sliced,
 summarized or omitted. Model-context errors still fail safely for an incompatible
 administrator-selected model.
 
-The SDK uses a finite HTTP timeout in milliseconds and
-`HttpRetryOptions(attempts=1)` — **one attempt, no automatic retries**. This avoids
-silently resending student content or doubling billed requests after timeouts.
-A user may deliberately retry a failed request; a timeout does not prove Google
-did not process the earlier request. The HTTP timeout is not a hard process-wide
-deadline for local parsing or every network phase.
+`BTEC_TIMEOUT_MS` is the total asynchronous transport deadline, including automatic
+recovery waits. Current Main uses 120 seconds. Connect/write are capped at 10
+seconds, pool acquisition at 5 seconds, and each read at 90 seconds, also limited
+by the remaining overall budget. Local bounded PDF parsing is measured separately.
+The SDK retains `HttpRetryOptions(attempts=1)`; the application controls at most
+three attempts, with exponential backoff/jitter and provider Retry-After minimums.
+Only pre-send connection failures and explicit 429/503 rejections are retried.
+Known daily/zero-quota errors, permanent failures, ambiguous read/write timeouts,
+500/502/504 errors and unverifiable responses are not automatically resent.
+Cancellation closes local async work, but cannot prove Google stopped processing.
+A session mutex survives consent toggles/reset, and provider cooldowns also apply
+to manual retry. Failed requests preserve inputs and consent unless inputs,
+configuration or authorization change. No model or mock fallback is used.
+See [release measurements and verification](docs/gemini-reliability-verification.md).
 
 SDK references checked during implementation:
 [structured output/client cleanup](https://googleapis.github.io/python-genai/),
@@ -512,8 +520,8 @@ only that those requests were eligible and within available quota at that time.
 Listing does not reveal account quota balances. The reported older-model 404 was
 not retried; backend 404s now produce a distinct safe model-eligibility error.
 503, 504 and timeouts are not proof of invalid credentials or exhausted quota.
-The single retry above was deliberate and synthetic-only. Production review
-requests still have **no automatic retries** or model fallback.
+The single retry above was deliberate and synthetic-only. Those measurements
+predate the bounded recovery policy documented above; there is still no model fallback.
 
 Live success validates connectivity, structured output and the synthetic
 quotation/contract checks, not assessment accuracy or a reliability guarantee

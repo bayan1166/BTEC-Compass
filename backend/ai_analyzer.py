@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from copy import deepcopy
 from pathlib import Path
+from time import perf_counter
 
 from shared.schemas import Criterion, CriterionResult, validate_criteria, validate_results
 from backend.config import configuration_identity, load_config
@@ -12,6 +13,7 @@ from backend.errors import failure
 from backend.pdf_parser import parse_pdf
 from backend.evidence_mapper import map_evidence
 from backend.gemini_transport import generate_review, request_budget
+from backend.analysis_runtime import stage
 
 FIXTURE = Path(__file__).resolve().parents[1] / "data" / "mock_results.json"
 _authorization = ContextVar("review_authorization", default=None)
@@ -62,13 +64,24 @@ def analyze_assignment(pdf_bytes: bytes, criteria: list[Criterion]) -> list[Crit
         if len(json.dumps(criteria, ensure_ascii=False).encode()) > config.max_input_bytes:
             raise failure("limit")
         pages = parse_pdf(pdf_bytes)
+        started = perf_counter()
         contents = json.dumps({
             "preferred_guidance_language": _guidance_language.get(),
             "criteria": criteria, "source_pages": pages,
         }, ensure_ascii=False)
-        if request_budget(contents) > config.max_input_bytes:
+        size = request_budget(contents)
+        if size > config.max_input_bytes:
             raise failure("limit")
-        return map_evidence(pages, criteria, generate_review(contents, config))
+        stage("prepared", seconds=perf_counter() - started,
+              input_bytes=size, criteria=len(criteria))
+        response = generate_review(contents, config)
+        # Key/config changes during an in-flight request must not accept stale results.
+        if _authorization.get() != (input_identity(pdf_bytes, criteria), _guidance_language.get()):
+            raise failure("consent")
+        started = perf_counter()
+        results = map_evidence(pages, criteria, response)
+        stage("validated", seconds=perf_counter() - started)
+        return results
     parse_pdf(pdf_bytes)
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     validate_results(fixture)

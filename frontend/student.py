@@ -1,12 +1,16 @@
 """Session-local inputs, explicit offline/real modes, and content-bound consent."""
 from hashlib import sha256
 from datetime import datetime, timezone
+from contextlib import nullcontext
+from math import ceil
 import streamlit as st
 
 from backend.ai_analyzer import analyze_assignment, real_analysis
 from backend.errors import ReviewError
 from backend import identity
 from backend.workflow_db import WorkflowError
+from backend.analysis_runtime import AnalysisGate, extraction_scope, observe_analysis
+from frontend.analysis_status import check_active, observer
 from frontend.account import checked_bytes, protected
 from frontend.pdf_preview import render_pdf_preview
 from frontend.command_help import render_input_help
@@ -29,10 +33,18 @@ def pdf_error_message(error: PdfValidationError) -> str:
 
 
 @protected("student")
+@extraction_scope(enabled=lambda: st.session_state.get("analysis_mode") == "real")
 def render() -> None:
     access, _ = identity.current_access("student")
     refresh_analysis_config()
     guidance_language = "ar" if st.session_state.get("language") == "العربية" else "en"
+    gate = st.session_state.get("_analysis_gate")
+    if gate is None:
+        gate = AnalysisGate()
+        st.session_state["_analysis_gate"] = gate
+    if gate.completed and not gate.locked():
+        # A cancelled script can release its mutex before a state write succeeds.
+        st.session_state.pop("analysis_pending", None)
     page_header(
         text("PREPARE / STUDENT", "الإعداد / الطالب"),
         text("Student workspace", "مساحة الطالب"),
@@ -179,6 +191,14 @@ def render() -> None:
         st.session_state["consent_context"] = current_input
     consent = False
     if is_real:
+        st.caption(text(
+            "Within this consent, temporary rejections or connection failures may be retried up to twice "
+            "within one overall deadline. Ambiguous read/write timeouts are not automatically resent. "
+            "If recovery fails, your PDF, criteria and consent stay here for a deliberate retry.",
+            "ضمن هذه الموافقة، قد تُعاد محاولة الطلب عند الرفض المؤقت أو تعذر الاتصال مرتين كحد أقصى "
+            "ضمن مهلة إجمالية واحدة. لا تُعاد تلقائياً طلبات انتهت مهلة قراءتها أو كتابتها ونتيجتها غير معروفة. "
+            "إذا فشلت المعالجة، يبقى PDF والمعايير والموافقة لإعادة المحاولة يدوياً.",
+        ))
         render_pdf_preview(
             pdf_bytes, current_input,
             available=uploaded is not None and pdf_error is None,
@@ -216,9 +236,18 @@ def render() -> None:
     )
     analyze_label = (text("Analyze again for English guidance", "حلّل مجدداً للحصول على إرشادات عربية")
                      if language_changed else text("Analyze with Gemini", "تحليل عبر Gemini"))
+    wait = ceil(gate.wait_seconds()) if is_real else 0
+    if wait:
+        st.info(text(
+            f"Gemini requested a cooldown. Wait at least {wait} seconds; your inputs and consent remain.",
+            f"طلب Gemini مهلة انتظار. انتظر {wait} ثانية على الأقل؛ تبقى مدخلاتك وموافقتك.",
+        ))
+        st.button(text("Check retry availability", "التحقق من إمكانية إعادة المحاولة"),
+                  key="analysis_retry_check")
     if st.button(analyze_label if is_real else
                  text("Generate mock review", "إنشاء مراجعة تجريبية"),
-                 type="primary", icon=":material/science:", use_container_width=True):
+                  type="primary", icon=":material/science:", use_container_width=True,
+                  disabled=is_real and (gate.locked() or bool(wait))):
         if uploaded is None:
             st.error(text("Select a PDF first.", "اختر ملف PDF أولاً."), icon=":material/error:")
         elif pdf_error:
@@ -233,29 +262,38 @@ def render() -> None:
               and "review_results" in st.session_state and not language_changed):
             st.info(text("Showing the existing review; no repeat request was sent.",
                          "تُعرض المراجعة الحالية؛ لم يُرسل طلب مكرر."))
-        elif is_real and st.session_state.get("analysis_pending") == current_input:
+        elif is_real and (gate.locked() or st.session_state.get("analysis_pending") == current_input):
             st.warning(text(
                 "An earlier request is running or was interrupted. No duplicate was sent. "
-                "If it does not finish, revoke consent and consent again to deliberately retry.",
+                "Please wait. A completed recoverable failure allows a deliberate retry with the same inputs.",
                 "هناك طلب سابق قيد التنفيذ أو تمت مقاطعته. لم يُرسل طلب مكرر. "
-                "إذا لم يكتمل فألغِ الموافقة ثم امنحها مجدداً لإعادة المحاولة عمداً.",
+                "يرجى الانتظار. بعد انتهاء الطلب بخطأ قابل للمعالجة، يمكنك إعادة المحاولة بالمدخلات نفسها.",
             ))
         else:
             identity.current_access("student")
-            clear_review()
             criteria = [
                 {"criterion_id": f"USER-{index:03d}", "criterion_description": description}
                 for index, description in enumerate(descriptions, start=1)
             ]
+            owns_request = False
+            status = None
             try:
-                with st.spinner(text("Reviewing extracted evidence…", "جارٍ مراجعة الأدلة المستخرجة…")
-                                if is_real else
-                                text("Preparing the mock review…", "جارٍ إعداد المراجعة التجريبية…")):
+                if is_real:
+                    gate.acquire()
+                    owns_request = True
+                clear_review()
+                if is_real:
+                    st.session_state["analysis_pending"] = current_input
+                    status = st.status(text("Checking local PDF preparation…", "جارٍ فحص إعداد PDF محلياً…"),
+                                       expanded=True)
+                with (nullcontext() if is_real else
+                      st.spinner(text("Preparing the mock review…", "جارٍ إعداد المراجعة التجريبية…"))):
                     if is_real:
-                        st.session_state["analysis_pending"] = current_input
-                        with real_analysis(pdf_bytes, criteria, consent=consent,
+                        with observe_analysis(observer(status, current_input)), \
+                             real_analysis(pdf_bytes, criteria, consent=consent,
                                            guidance_language=guidance_language):
                             results = analyze_assignment(pdf_bytes, criteria)
+                        check_active(current_input)
                     else:
                         results = analyze_assignment(pdf_bytes, criteria)
                     identity.current_access("student")
@@ -266,20 +304,40 @@ def render() -> None:
                         st.session_state["review_created_at"] = datetime.now(timezone.utc)
                         if is_real:
                             st.session_state["review_guidance_language"] = guidance_language
-                    st.session_state.pop("analysis_pending", None)
+                        if status is not None:
+                            status.update(label=text("Review validated locally.", "اكتمل التحقق المحلي من المراجعة."),
+                                          state="complete")
+                    elif status is not None:
+                        status.update(label=text("Response validation failed.", "فشل التحقق من الرد."),
+                                      state="error")
             except ReviewError as exc:
-                st.session_state.pop("analysis_pending", None)
+                if status is not None:
+                    status.update(label=text("Analysis stopped — inputs preserved.",
+                                             "توقف التحليل — تم الاحتفاظ بالمدخلات."), state="error")
                 st.error(text(exc.english, exc.arabic), icon=":material/error:")
+                wait = getattr(exc, "retry_after_seconds", None)
+                if wait is not None:
+                    gate.defer(wait)
+                    st.caption(text(f"Wait at least {ceil(wait)} seconds before retrying.",
+                                    f"انتظر {ceil(wait)} ثانية على الأقل قبل إعادة المحاولة."))
             except WorkflowError:
                 raise
             except Exception:
-                st.session_state.pop("analysis_pending", None)
+                if status is not None:
+                    status.update(label=text("Analysis stopped — inputs preserved.",
+                                             "توقف التحليل — تم الاحتفاظ بالمدخلات."), state="error")
                 st.error(text(
                     "The review could not be prepared. No substitute results were created. Your inputs are still here. "
                     "Try again; if this continues, ask the developer to check the analyzer and fixture.",
                     "تعذر إعداد المراجعة. لم تُنشأ نتائج بديلة. مدخلاتك لا تزال هنا. "
                     "أعد المحاولة؛ إذا استمرت المشكلة، اطلب من المطور فحص المحلل والنموذج.",
                 ), icon=":material/error:")
+            finally:
+                if owns_request:
+                    try:
+                        st.session_state.pop("analysis_pending", None)
+                    finally:
+                        gate.release()
     has_review = "review_results" in st.session_state
     states = ["done" if pdf_ready else "current", "done" if descriptions else "todo",
               "done" if has_review else ("current" if ready_count == 2 else "todo"),

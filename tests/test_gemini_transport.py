@@ -2,7 +2,7 @@ import json
 import os
 from types import SimpleNamespace
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 from google.genai import types
@@ -39,12 +39,13 @@ class TransportTests(unittest.TestCase):
     def client(self, raw=None, finish=types.FinishReason.STOP):
         client = MagicMock()
         client.__enter__.return_value = client
-        client.models.generate_content.return_value = SimpleNamespace(
+        client.models.generate_content = AsyncMock(return_value=SimpleNamespace(
             candidates=[SimpleNamespace(finish_reason=finish)],
-            text=json.dumps([result()]) if raw is None else raw)
+            text=json.dumps([result()]) if raw is None else raw))
+        client.aio.__aenter__.return_value = client
         return client
 
-    def test_structured_sdk_configuration_and_one_request_no_retries(self):
+    def test_structured_sdk_configuration_and_no_sdk_or_unneeded_retries(self):
         client = self.client()
         config = ReviewConfig(model="synthetic-model", thinking_level="LOW")
         with patch.dict(os.environ, {"GEMINI_API_KEY": "synthetic-not-a-key"}), \
@@ -56,6 +57,7 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(opts.base_url, "https://generativelanguage.googleapis.com")
         self.assertEqual(opts.api_version, "v1beta")
         client.models.generate_content.assert_called_once()
+        client.models.generate_content.assert_awaited_once()
         args = client.models.generate_content.call_args.kwargs
         self.assertEqual(args["model"], config.model)
         self.assertEqual(args["contents"], "synthetic source")
@@ -75,7 +77,7 @@ class TransportTests(unittest.TestCase):
             self.assertEqual(caught.exception.code, "credentials")
             client.assert_not_called()
 
-    def test_failures_are_safe_actionable_and_never_retried(self):
+    def test_failures_are_safe_and_only_explicit_transient_rejections_retry(self):
         for code, error in (
             ("timeout", TimeoutError("sensitive source")),
             ("timeout", httpx.ReadTimeout("sensitive source")),
@@ -90,12 +92,14 @@ class TransportTests(unittest.TestCase):
                 client.models.generate_content.side_effect = error
                 with patch.dict(os.environ, {"GEMINI_API_KEY": "synthetic-not-a-key"}), \
                      patch("google.genai.Client", return_value=client), \
+                     patch("backend.gemini_transport.asyncio.sleep", new_callable=AsyncMock), \
                      self.assertRaises(ReviewError) as caught:
                     generate_review("synthetic", ReviewConfig(model="synthetic-model"))
                 self.assertEqual(caught.exception.code, code)
                 self.assertNotIn("sensitive source", str(caught.exception))
                 self.assertTrue(caught.exception.arabic)
-                client.models.generate_content.assert_called_once()
+                self.assertEqual(client.models.generate_content.await_count,
+                                 3 if getattr(error, "code", None) in (429, 503) else 1)
                 client.__exit__.assert_called_once()
 
     def test_malformed_truncated_blocked_and_duplicate_key_responses(self):

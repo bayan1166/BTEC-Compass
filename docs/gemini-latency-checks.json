@@ -1,0 +1,117 @@
+{
+  "model": "gemini-4-hydrogen",
+  "thinking": "LOW",
+  "overall_timeout_ms": 90000,
+  "checks": [
+    {
+      "check": "one-page-English",
+      "pdf_bytes": 902,
+      "pages": 1,
+      "criteria": 1,
+      "success": false,
+      "error": "timeout",
+      "total_seconds": 90.7498,
+      "attempts": 1,
+      "events": [
+        {
+          "stage": "extracted",
+          "seconds": 0.004370552000182215,
+          "cached": false,
+          "pages": 1
+        },
+        {
+          "stage": "prepared",
+          "seconds": 3.76859998141299e-05,
+          "input_bytes": 3241,
+          "criteria": 1
+        },
+        {
+          "stage": "request",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "check": "three-page-English",
+      "pdf_bytes": 1674,
+      "pages": 3,
+      "criteria": 3,
+      "success": true,
+      "validated_rows": 3,
+      "total_seconds": 62.2125,
+      "attempts": 1,
+      "events": [
+        {
+          "stage": "extracted",
+          "seconds": 0.002435555999909411,
+          "cached": false,
+          "pages": 3
+        },
+        {
+          "stage": "prepared",
+          "seconds": 4.373999991003075e-05,
+          "input_bytes": 3586,
+          "criteria": 3
+        },
+        {
+          "stage": "request",
+          "attempt": 1
+        },
+        {
+          "stage": "provider",
+          "seconds": 62.188730106000094,
+          "attempt": 1
+        },
+        {
+          "stage": "decoded",
+          "seconds": 8.206599977711448e-05
+        },
+        {
+          "stage": "validated",
+          "seconds": 0.00013516700028048945
+        }
+      ]
+    },
+    {
+      "check": "two-page-Arabic-guidance",
+      "pdf_bytes": 1266,
+      "pages": 2,
+      "criteria": 2,
+      "success": true,
+      "validated_rows": 2,
+      "total_seconds": 5.9915,
+      "attempts": 1,
+      "events": [
+        {
+          "stage": "extracted",
+          "seconds": 0.0021866750003027846,
+          "cached": false,
+          "pages": 2
+        },
+        {
+          "stage": "prepared",
+          "seconds": 4.495899975154316e-05,
+          "input_bytes": 3469,
+          "criteria": 2
+        },
+        {
+          "stage": "request",
+          "attempt": 1
+        },
+        {
+          "stage": "provider",
+          "seconds": 5.977360153000063,
+          "attempt": 1
+        },
+        {
+          "stage": "decoded",
+          "seconds": 6.11100003879983e-05
+        },
+        {
+          "stage": "validated",
+          "seconds": 5.577199999606819e-05
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 - [Stack choice](foundation-scope.md) — The user explicitly chose Streamlit over the initially selected React format.
 - [Bilingual Streamlit tests](streamlit-language-testing.md) — AppTest may evaluate language-dependent widget formatters outside the script context; use focused renderer harnesses.
-- [Gemini generation eligibility](gemini-eligibility.md) — Listing is not a generation check; verify structured output and model-specific thinking latency before selection.
+- [Gemini eligibility and replay safety](gemini-eligibility.md) — Verify structured generation and thinking latency; never automatically replay ambiguous request timeouts.
 - [Streamlit native auth](streamlit-native-auth.md) — Verify auth settings through the actual CLI; synthetic identities do not validate provider redirects or cookies.
 - [Hackathon purpose](hackathon-purpose.md) — The entry targets Challenge 1: understanding criteria and independent pre-submission review.
 - [PDF rendering constraints](pdf-rendering-constraints.md) — Verify Arabic mappings, mixed-script RTL and complete pagination; MuPDF can silently clip padded text blocks.
