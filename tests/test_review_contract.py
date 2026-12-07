@@ -12,13 +12,15 @@ from pathlib import Path
 import unittest
 
 from backend.ai_analyzer import analyze_assignment
+from backend.pdf_parser import PdfValidationError
+from pdf_fixtures import valid_pdf
 from shared.schemas import RESULT_FIELDS, STATUSES, validate_criteria, validate_results
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES_PATH = ROOT / "tests/test_cases.json"
 FIXTURE_PATH = ROOT / "data/mock_results.json"
-PDF = b"%PDF-1.4\nplaceholder"  # Header-only mock input, not a parseable PDF.
+PDF = valid_pdf()  # Mock analysis now requires a genuinely readable PDF too.
 FIELDS = {
     "criterion_id", "criterion_description", "evidence_status",
     "evidence_excerpts", "page_references", "missing_requirements",
@@ -72,7 +74,11 @@ class ReviewContractTests(unittest.TestCase):
             with self.subTest(case=case["id"]):
                 inputs = deepcopy(case["input"])
                 original = deepcopy(inputs)
-                pdf = inputs["pdf_bytes"].encode("utf-8")
+                if "pdf_fixture" in inputs:
+                    self.assertEqual(inputs["pdf_fixture"], "valid")
+                    pdf = valid_pdf()
+                else:
+                    pdf = inputs["pdf_bytes"].encode("utf-8")
                 if "expected_error" in case:
                     self.assertEqual(case["expected_error"], "ValueError")
                     with self.assertRaises(ValueError):
@@ -147,8 +153,11 @@ class ReviewContractTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     analyze_assignment(value, criteria())
 
-    def test_header_only_mock_accepts_leading_whitespace(self):
-        self.assert_mock_contract(analyze_assignment(b" \n\t" + PDF, criteria()), criteria())
+    def test_header_only_mock_is_rejected_even_with_leading_whitespace(self):
+        for prefix in (b"", b" \n\t"):
+            with self.subTest(prefix=prefix), self.assertRaises(PdfValidationError) as error:
+                analyze_assignment(prefix + b"%PDF-1.4\nplaceholder", criteria())
+            self.assertEqual(error.exception.code, "corrupt")
 
     def test_invalid_criteria_for_both_entry_points(self):
         valid = criteria()[0]

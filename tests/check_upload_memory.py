@@ -42,27 +42,32 @@ with renderer_identity():
 
 def near_limit_pdf(serial: int) -> bytes:
     """A valid one-page PDF, padded with a unique comment, entirely in RAM."""
+    content = b"BT /F1 10 Tf 10 50 Td (Synthetic readable upload memory test.) Tj ET\n"
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 100] "
+        b"/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+        f"<< /Length {len(content)} >>\nstream\n".encode() + content + b"endstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     ]
     # Reserve enough room for objects/xref; alternate exactly-at-limit and
     # one-byte-below-limit payloads. No shared large fixture hides retention.
     target = PDF_UPLOAD_LIMIT_BYTES - serial % 2
     data = bytearray(b"%PDF-1.4\n%" + f"upload-{serial:08d}:".encode())
-    data.extend(b"x" * (target - 512 - len(data)))
+    data.extend(b"x" * (target - 1024 - len(data)))
     data.extend(b"\n")
     offsets = [0]
     for index, body in enumerate(objects, 1):
         offsets.append(len(data))
         data.extend(f"{index} 0 obj\n".encode() + body + b"\nendobj\n")
     xref = len(data)
-    data.extend(b"xref\n0 4\n0000000000 65535 f \n")
+    count = len(objects) + 1
+    data.extend(f"xref\n0 {count}\n0000000000 65535 f \n".encode())
     for offset in offsets[1:]:
         data.extend(f"{offset:010d} 00000 n \n".encode())
     data.extend(
-        f"trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+        f"trailer\n<< /Size {count} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
     )
     # Whitespace after EOF is legal and leaves xref offsets unchanged.
     data.extend(b"\n" * (target - len(data)))
