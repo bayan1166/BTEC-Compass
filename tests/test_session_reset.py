@@ -5,6 +5,7 @@ import unittest
 from streamlit.proto.Common_pb2 import FileURLs
 from streamlit.runtime.uploaded_file_manager import UploadedFile, UploadedFileRec
 from streamlit.testing.v1 import AppTest
+from pdf_fixtures import valid_pdf
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,10 +48,10 @@ class SessionResetTests(unittest.TestCase):
         app = AppTest.from_string(APP).run()
         app.sidebar.selectbox[0].set_value(language).run()
         self.navigate(app, "student")
-        # AppTest has no upload control. Seed a real in-memory UploadedFile;
+        # Seed a real in-memory UploadedFile;
         # subsequent callbacks, analyzer calls and navigation run normally.
         app.session_state["assignment_pdf"] = UploadedFile(
-            UploadedFileRec("test-upload", "assignment.pdf", "application/pdf", b"%PDF-1.4\nmock"),
+            UploadedFileRec("test-upload", "assignment.pdf", "application/pdf", valid_pdf()),
             FileURLs(),
         )
         app.text_area(key="criteria_input").set_value("Criterion one\nمعيار ثانٍ").run()
@@ -94,7 +95,7 @@ class SessionResetTests(unittest.TestCase):
                     self.assertIsNone(app.session_state["assignment_pdf_1"])
                     # A new review can still be prepared after reset.
                     app.session_state["assignment_pdf_1"] = UploadedFile(
-                        UploadedFileRec("new-upload", "new.pdf", "application/pdf", b"%PDF-1.4\nnew"),
+                        UploadedFileRec("new-upload", "new.pdf", "application/pdf", valid_pdf()),
                         FileURLs(),
                     )
                     app.text_area(key="criteria_input").set_value("New criterion").run()

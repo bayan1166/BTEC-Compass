@@ -27,8 +27,9 @@ class ExtractionTests(unittest.TestCase):
         self.assertRegex(pages[2]["text"], r"[\u0600-\u06ff\ufb50-\ufdff\ufe70-\ufeff]")
 
     def test_empty_invalid_damaged_and_encrypted(self):
-        for data in (b"", b"not pdf", b"%PDF-1.4\nbroken", pdf("")):
-            self.assert_error("pdf", data)
+        for code, data in (("empty", b""), ("not_pdf", b"not pdf"),
+                           ("corrupt", b"%PDF-1.4\nbroken"), ("unreadable", pdf(""))):
+            self.assert_error(code, data)
         self.assert_error("encrypted", pdf("Private", encrypted=True))
         import pymupdf
         with pymupdf.open() as document:
@@ -38,7 +39,7 @@ class ExtractionTests(unittest.TestCase):
         self.assert_error("encrypted", owner_only)
         # Removing the PDF cross-reference tail makes PyMuPDF repair the file.
         valid = pdf("Some text")
-        self.assert_error("pdf", valid[:valid.index(b"xref")])
+        self.assert_error("corrupt", valid[:valid.index(b"xref")])
 
     def test_scanned_mixed_images_and_vectors_are_rejected(self):
         for data in (pdf("", image=True), pdf("Text", "", image=True),
@@ -82,9 +83,9 @@ class ExtractionTests(unittest.TestCase):
             document.__iter__.return_value = iter([page])
             with patch("backend.pdf_parser.pymupdf.open", return_value=document):
                 if code:
-                    self.assert_error(code, b"%PDF-fake")
+                    self.assert_error(code, b"%PDF-fake\n%%EOF")
                 else:
-                    parse_pdf(b"%PDF-fake")
+                    parse_pdf(b"%PDF-fake\n%%EOF")
             document.__exit__.assert_called_once()
 
     def test_invalid_limit_settings(self):

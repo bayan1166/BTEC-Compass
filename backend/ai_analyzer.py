@@ -49,13 +49,10 @@ def real_analysis(
 def analyze_assignment(pdf_bytes: bytes, criteria: list[Criterion]) -> list[CriterionResult]:
     """Return contract v1. Real calls require the disclosed real_analysis scope.
 
-    Outside that scope only the offline canonical fixture and PDF header are used.
+    Both modes require a readable, unencrypted PDF. Outside that scope results
+    come only from the offline canonical fixture; no evidence is assessed.
     No environment variable silently switches existing callers to network analysis.
     """
-    if not isinstance(pdf_bytes, bytes) or not pdf_bytes:
-        raise ValueError("Provide non-empty PDF bytes.")
-    if not pdf_bytes.lstrip().startswith(b"%PDF-"):
-        raise ValueError("The file must have a PDF header.")
     validate_criteria(criteria)
     if _authorization.get() is not None:
         if _authorization.get() != (input_identity(pdf_bytes, criteria), _guidance_language.get()):
@@ -72,6 +69,7 @@ def analyze_assignment(pdf_bytes: bytes, criteria: list[Criterion]) -> list[Crit
         if request_budget(contents) > config.max_input_bytes:
             raise failure("limit")
         return map_evidence(pages, criteria, generate_review(contents, config))
+    parse_pdf(pdf_bytes)
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     validate_results(fixture)
     if any(row["evidence_status"] != "mock_only" or row["evidence_excerpts"]

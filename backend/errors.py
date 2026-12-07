@@ -11,10 +11,33 @@ class ReviewError(ValueError):
 
 def failure(code: str) -> ReviewError:
     messages = {
+        "empty": ("This file is empty. Select a non-empty PDF.",
+                  "هذا الملف فارغ. اختر ملف PDF غير فارغ."),
+        "not_pdf": ("No PDF header found. Export your document as PDF and select it again.",
+                    "لم يُعثر على ترويس PDF. صدّر المستند بصيغة PDF واختره مجدداً."),
+        "corrupt": (
+            "This PDF is damaged or incomplete. Open the original document, export a new PDF, "
+            "then select it again. Your entered criteria stay here.",
+            "ملف PDF تالف أو غير مكتمل. افتح المستند الأصلي وصدّر ملف PDF جديداً، "
+            "ثم اختره مجدداً. تبقى معاييرك المُدخلة هنا.",
+        ),
+        "unreadable": (
+            "No readable text could be extracted from this PDF. For scanned or image-only pages, "
+            "run OCR on your device, or export a text-based PDF from the original document, "
+            "then select it again. OCR is not provided here. Your entered criteria stay here.",
+            "تعذر استخراج نص مقروء من ملف PDF. للصفحات الممسوحة ضوئياً أو المصورة فقط، "
+            "استخدم التعرف الضوئي على الحروف (OCR) على جهازك، أو صدّر ملف PDF نصياً من المستند "
+            "الأصلي، ثم اختره مجدداً. لا تتوفر خدمة OCR هنا. تبقى معاييرك المُدخلة هنا.",
+        ),
         "pdf": ("This PDF is empty, invalid, damaged or unreadable. Re-export a text PDF and retry.",
                 "ملف PDF فارغ أو غير صالح أو تالف أو غير قابل للقراءة. أعد تصديره كنص PDF وحاول مجدداً."),
-        "encrypted": ("Encrypted PDFs are unsupported. Export an unencrypted copy and retry.",
-                      "ملفات PDF المشفرة غير مدعومة. صدّر نسخة غير مشفرة وحاول مجدداً."),
+        "encrypted": (
+            "This PDF is encrypted or password-protected. If you have permission, "
+            "export an unprotected copy from the original document, then select it again. "
+            "Do not share your password. Your entered criteria stay here.",
+            "ملف PDF مشفّر أو محمي بكلمة مرور. إذا كان لديك إذن، صدّر نسخة غير محمية "
+            "من المستند الأصلي، ثم اخترها مجدداً. لا تشارك كلمة المرور. تبقى معاييرك المُدخلة هنا.",
+        ),
         "scanned": ("Some content cannot be read as text (images, scans or unreadable characters). Export a fully text-based PDF; no review was sent.",
                     "يتعذر قراءة بعض المحتوى كنص (صور أو مسح ضوئي أو أحرف غير مقروءة). صدّر PDF نصياً بالكامل؛ لم تُرسل مراجعة."),
         "limit": ("The complete PDF or criteria exceed a configured size, page or input limit. Use a smaller complete submission or ask the administrator to adjust limits. Nothing was truncated or sent.",

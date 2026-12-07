@@ -4,6 +4,7 @@ import unittest
 
 from streamlit.proto.Common_pb2 import FileURLs
 from streamlit.runtime.uploaded_file_manager import UploadedFile, UploadedFileRec
+from pdf_fixtures import valid_pdf
 from streamlit.testing.v1 import AppTest
 
 
@@ -97,7 +98,7 @@ class CriteriaDownloadTests(unittest.TestCase):
         app = self.app("English")
         raw = "Criterion one\nمعيار ثانٍ"
         app.session_state["assignment_pdf"] = UploadedFile(
-            UploadedFileRec("criteria-export-test", "assignment.pdf", "application/pdf", b"%PDF-1.4\nmock"),
+            UploadedFileRec("criteria-export-test", "assignment.pdf", "application/pdf", valid_pdf()),
             FileURLs(),
         )
         app.text_area(key="criteria_input").set_value(raw).run()

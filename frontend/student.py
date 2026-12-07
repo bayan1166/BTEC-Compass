@@ -10,6 +10,7 @@ from backend.workflow_db import WorkflowError
 from frontend.account import checked_bytes, protected
 from frontend.pdf_preview import render_pdf_preview
 from frontend.command_help import render_input_help
+from backend.pdf_parser import PdfValidationError, parse_pdf
 from frontend.components import (
     assignment_upload_key, clear_review, empty_state, literal, page_header, readiness,
     render_results, session_reset_controls, stepper, text, valid_results,
@@ -20,6 +21,11 @@ from frontend.components import (
 # session-local mock reviews; the shared analyzer contract remains unchanged.
 PDF_UPLOAD_LIMIT_MB = 10
 PDF_UPLOAD_LIMIT_BYTES = PDF_UPLOAD_LIMIT_MB * 1024 * 1024
+
+
+def pdf_error_message(error: PdfValidationError) -> str:
+    """Translate stable parser outcomes; never show raw exceptions or file text."""
+    return text(error.english, error.arabic)
 
 
 @protected("student")
@@ -58,9 +64,9 @@ def render() -> None:
         "لا ترسل معلومات طلاب سرية. قد تخطئ النتائج؛ هذه إرشادات تعلم وليست درجات رسمية. "
         "المسح الضوئي والصور والرسومات المتجهة غير مدعومة؛ صدّر PDF نصياً بالكامل.",
     ) if is_real else text(
-        "Mock mode: only the PDF header is checked. No text is extracted, no evidence is assessed, "
+        "Mock review mode: PDF structure and extractable text are checked locally. No evidence is assessed, "
         "and nothing is saved to disk or sent to an external service. Files stay in this session's memory.",
-        "وضع تجريبي: يُفحص ترويس ملف PDF فقط. لا يُستخرج نص ولا تُقيَّم أدلة، "
+        "وضع المراجعة التجريبية: تُفحص بنية PDF وقابلية استخراج النص محلياً. لا تُقيَّم أدلة، "
         "ولا يُحفظ شيء على القرص أو يُرسل لخدمة خارجية. تبقى الملفات في ذاكرة هذه الجلسة.",
     ), icon=":material/privacy_tip:")
     left, right = st.columns(2, gap="large")
@@ -75,16 +81,15 @@ def render() -> None:
             st.caption(text(
                 f"PDF limit: {PDF_UPLOAD_LIMIT_MB} MB per file (10,485,760 bytes), including the limit. "
                 "If a file is too large, remove it if shown, compress it or re-export a smaller PDF, "
-                "then select it again. Your entered criteria stay here.",
+                "then select it again. Your entered criteria stay here. Encrypted, damaged and textless PDFs are rejected.",
                 f"الحد الأقصى لملف PDF: ‏{PDF_UPLOAD_LIMIT_MB} ميغابايت (10,485,760 بايت)، ويُقبل الحجم المساوي للحد. "
                 "إذا كان الملف كبيراً جداً، فأزله إن ظهر، واضغطه أو أعد تصديره بحجم أصغر، "
-                "ثم اختره مجدداً. تبقى معاييرك المُدخلة هنا.",
+                "ثم اختره مجدداً. تبقى معاييرك المُدخلة هنا. تُرفض الملفات المشفّرة والتالفة والخالية من النص.",
             ))
             st.caption(text(
-                "The initial upload check reads the PDF header; real analysis validates and extracts the complete PDF.",
-                "يفحص التحقق الأولي ترويس PDF؛ ويتحقق التحليل الحقيقي من ملف PDF الكامل ويستخرج نصه.",
-            ) if is_real else text("Only the PDF header is checked in offline mock mode.",
-                                   "يُفحص ترويس PDF فقط في الوضع التجريبي دون اتصال."))
+                "Both modes validate the complete PDF locally. This check does not assess evidence or grant consent.",
+                "يتحقق الوضعان من ملف PDF الكامل محلياً. لا يقيّم هذا الفحص الأدلة ولا يمنح الموافقة.",
+            ))
             pdf_bytes = None
             pdf_error = None
             if uploaded is not None:
@@ -100,29 +105,23 @@ def render() -> None:
                         )
                     else:
                         pdf_bytes = uploaded.getvalue()
-                        if not pdf_bytes:
-                            pdf_error = text("This file is empty. Select a non-empty PDF.",
-                                             "هذا الملف فارغ. اختر ملف PDF غير فارغ.")
-                        elif not pdf_bytes.lstrip().startswith(b"%PDF-"):
-                            pdf_error = text("No PDF header found. Export your document as PDF and select it again.",
-                                             "لم يُعثر على ترويس PDF. صدّر المستند بصيغة PDF واختره مجدداً.")
+                        parse_pdf(pdf_bytes)
+                except PdfValidationError as exc:
+                    pdf_error = pdf_error_message(exc)
+                except ReviewError as exc:
+                    pdf_error = text(exc.english, exc.arabic)
                 except Exception:
                     pdf_error = text("The file could not be read. Remove it and select it again.",
                                      "تعذرت قراءة الملف. أزله واختره مجدداً.")
                 st.caption(text("Selected file", "الملف المختار"))
                 literal(uploaded.name)
                 st.caption(text("Size: ", "الحجم: ") + f"{uploaded.size:,} "
-                + (text("bytes · initial file check", "بايت · تحقق أولي من الملف") if is_real else
-                   text("bytes · PDF header check only", "بايت · فحص الترويس فقط")))
+                           + text("bytes · local PDF validation", "بايت · تحقق محلي من PDF"))
                 if pdf_error:
                     st.error(pdf_error, icon=":material/error:")
                 else:
-                    st.success(text(
-                        "Initial file check passed · full PDF validation runs during analysis",
-                        "نجح التحقق الأولي · يُفحص ملف PDF كاملاً أثناء التحليل",
-                    ) if is_real else text("PDF header accepted · contents not assessed",
-                                           "قُبل ترويس PDF · لم يُقيَّم المحتوى"),
-                               icon=":material/check_circle:")
+                    st.success(text("Readable PDF accepted · evidence not assessed",
+                                    "قُبل ملف PDF قابل للقراءة · لم تُقيَّم الأدلة"), icon=":material/check_circle:")
             else:
                 st.caption(text("Choose a PDF from your device to begin.",
                                 "اختر ملف PDF من جهازك للبدء."))

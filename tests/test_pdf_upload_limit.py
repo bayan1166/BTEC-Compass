@@ -9,6 +9,7 @@ from streamlit.testing.v1 import AppTest
 from backend.ai_analyzer import analyze_assignment
 from frontend.student import PDF_UPLOAD_LIMIT_BYTES, PDF_UPLOAD_LIMIT_MB
 from shared.schemas import validate_results
+from pdf_fixtures import sized_pdf, valid_pdf
 
 
 def student_app(language="English"):
@@ -24,8 +25,7 @@ with renderer_identity():
 
 
 def upload(size, file_id="test-pdf", content=None):
-    header = b"%PDF-1.4\n"
-    data = content if content is not None else header + b"x" * (size - len(header))
+    data = content if content is not None else sized_pdf(size)
     result = UploadedFile(
         UploadedFileRec(file_id, "assignment.pdf", "application/pdf", data),
         FileURLs(),
@@ -92,7 +92,7 @@ class PdfUploadLimitTests(unittest.TestCase):
         for language in ("English", "العربية"):
             with self.subTest(language=language):
                 app = student_app(language)
-                app.session_state["assignment_pdf"] = upload(20, "original")
+                app.session_state["assignment_pdf"] = upload(0, "original", content=valid_pdf())
                 app.text_area(key="criteria_input").set_value("Keep this criterion").run()
                 generate(app)
                 self.assertIn("review_results", app.session_state)
@@ -113,7 +113,7 @@ class PdfUploadLimitTests(unittest.TestCase):
                 self.assertTrue(app.error)
                 self.assertNotIn("review_results", app.session_state)
                 app.get("file_uploader")[0].set_value(
-                    ("smaller.pdf", b"%PDF-1.4\nretry", "application/pdf")
+                    ("smaller.pdf", valid_pdf(), "application/pdf")
                 ).run()
                 self.assertFalse(app.error)
                 self.assertEqual(app.text_area(key="criteria_input").value, "Keep this criterion")

@@ -68,7 +68,7 @@ All optional limits are positive integers. Invalid values fail explicitly:
 
 The Student uploader also has an independent **10 MB (10,485,760 bytes),
 inclusive** cap, checked before materializing upload bytes. Lower backend limits
-can reject a UI-accepted file in real mode. Raising the backend cap does not
+can reject a UI-accepted file in either mode. Raising the backend cap does not
 raise the UI cap. For oversized PDFs, remove the file if shown, compress it or
 re-export a smaller complete PDF, then select it again; entered criteria remain.
 Streamlit 1.68 or later is required for its per-file upload API.
@@ -94,9 +94,9 @@ SDK references checked during implementation:
 ## Consent, privacy and session behavior
 
 Offline mock is the default, including for existing direct analyzer callers.
-It reads the canonical local fixture and checks only the PDF header; it never
-parses the assignment or creates a Gemini client. Merely setting a key does not
-switch any caller to real mode.
+It validates the complete PDF locally and reads the canonical local fixture,
+without assessing evidence or creating a Gemini client. Header-only placeholders
+no longer pass validation. Merely setting a key does not switch any caller to real mode.
 
 In Student, select **Real Gemini evidence review**, read the English/Arabic
 disclosure, check the explicit consent box, then click **Analyze with Gemini**.
@@ -308,10 +308,20 @@ damaged/repaired, encrypted (even without a required password), unreadable and
 over-limit documents fail with safe English/Arabic messages. Blank pages are
 retained and never renumber following pages. An entirely text-empty PDF fails.
 Extractable English and Arabic are retained without translating source text.
+Both mock and real modes use these checks, including a required final EOF
+marker. The 10 MB upload cap is checked before reading bytes. Rejected files do
+not erase entered criteria: re-export the original document and select it again.
+Never share a password; export an unprotected copy only with permission.
+
+`PdfValidationError` extends the existing `ReviewError` (`ValueError`) interface,
+so the preview and real-analysis callers retain safe localized handling. Its
+specific codes are `empty`, `not_pdf`, `corrupt`, `encrypted` and `unreadable`;
+existing `scanned`, `limit` and configuration errors remain supported.
+This is not a malware scan or proof of complete text coverage.
 
 **Conservative unsupported-content policy:** any raster image (including inline
 images), vector drawing, replacement character or unexpected control character
-rejects the whole real review before sending. This also rejects benign logos,
+rejects the whole document in either mode before review. This also rejects benign logos,
 diagrams and some otherwise usable PDFs. A scanned body with a text header or
 caption cannot be mistaken for complete text coverage. Export a fully text-based
 PDF instead. No OCR is attempted, and missing evidence is never inferred from
@@ -331,9 +341,9 @@ The sole public analyzer keeps its two-argument signature:
 ```python
 from backend.ai_analyzer import analyze_assignment
 
-# Explicitly offline: a header-only fixture is permitted here, not in real mode.
+# Explicitly offline, but pdf_bytes must still contain a real readable PDF.
 mock_results = analyze_assignment(
-    b"%PDF-1.4\nplaceholder",
+    pdf_bytes,
     [{"criterion_id": "USER-001",
       "criterion_description": "Description supplied by the teacher"}],
 )
@@ -343,6 +353,15 @@ Criteria must be a nonempty list of objects with exactly two nonblank string
 fields: `criterion_id`, `criterion_description`. IDs must be unique. UI IDs such
 as `USER-001` are local identifiers, **not official BTEC codes**. Input strings,
 IDs and order are preserved verbatim.
+
+`tests/pdf_fixtures.py` generates valid, damaged and encrypted PDFs entirely in
+memory. The contract cases in `tests/test_cases.json` use `pdf_fixture: "valid"`
+for generated inputs; literal invalid `pdf_bytes` strings are UTF-8 encoded.
+
+يُفحص ملف PDF كاملاً محلياً في الوضعين التجريبي والحقيقي، وتُرفض الملفات التالفة
+والمشفّرة وغير القابلة لاستخراج النص بإرشادات عربية وإنجليزية. تبقى المعايير
+المُدخلة محفوظة للمحاولة مجدداً. لا يقيّم التحقق المحلي الأدلة ولا يمنح الموافقة
+على إرسال النص إلى Gemini.
 
 The response is a JSON-compatible list, one result per criterion, with exactly:
 

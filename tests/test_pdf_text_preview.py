@@ -30,9 +30,10 @@ def preview(app):
 
 class PdfTextPreviewTests(unittest.TestCase):
     def test_preview_is_opt_in_and_does_not_require_criteria_key_or_consent(self):
-        with patch.dict(os.environ, {"GEMINI_API_KEY": "", "GEMINI_MODEL": ""}), \
+        with patch.dict(os.environ, {"GEMINI_API_KEY": ""}), \
              patch("frontend.pdf_preview.parse_pdf", wraps=parse_pdf) as parser, \
              patch("backend.ai_analyzer.generate_review") as provider:
+            os.environ.pop("GEMINI_MODEL", None)
             app = student_app()
             self.assertFalse(app.exception)
             self.assertFalse(any(b.key == "preview_pdf_text" for b in app.button))
@@ -130,21 +131,23 @@ class PdfTextPreviewTests(unittest.TestCase):
         for setting, value in (("BTEC_MAX_PDF_BYTES", str(len(data)-1)),
                                ("BTEC_MAX_PAGES", "1"), ("BTEC_MAX_INPUT_BYTES", "1")):
             with self.subTest(setting=setting), patch.dict(os.environ, {setting: value}):
-                app = preview(preview_app(data))
+                app = preview_app(data)
                 self.assertFalse(app.exception)
+                self.assertTrue(app.button(key="preview_pdf_text").disabled)
                 self.assertIn(failure("limit").english, "\n".join(e.value for e in app.error))
                 self.assertNotIn("pdf_text_preview", app.session_state)
 
     def test_invalid_encrypted_and_unsupported_pdfs_fail_safely_in_both_languages(self):
-        cases = ((b"%PDF-1.4\nbroken", "pdf"),
+        cases = ((b"%PDF-1.4\nbroken", "corrupt"),
                  (pdf("Private", encrypted=True), "encrypted"),
                  (pdf("Header only", image=True), "scanned"),
                  (pdf("Header only", graphic=True), "scanned"))
         for language in ("English", "العربية"):
             for data, code in cases:
                 with self.subTest(language=language, code=code):
-                    app = preview(preview_app(data, language))
+                    app = preview_app(data, language)
                     self.assertFalse(app.exception)
+                    self.assertTrue(app.button(key="preview_pdf_text").disabled)
                     expected = failure(code).english if language == "English" else failure(code).arabic
                     self.assertIn(expected, "\n".join(e.value for e in app.error))
                     self.assertNotIn("pdf_text_preview", app.session_state)

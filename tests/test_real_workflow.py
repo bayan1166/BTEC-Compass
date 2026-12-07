@@ -167,7 +167,7 @@ with patch("streamlit.download_button", capture):
 
     def test_offline_workflow_remains_zero_network(self):
         app = student_app()
-        app.session_state["assignment_pdf"] = upload(0, content=b"%PDF-mock")
+        app.session_state["assignment_pdf"] = upload(0, content=pdf("Synthetic offline review."))
         app.text_area(key="criteria_input").set_value("A criterion").run()
         # AppTest needs a local socketpair for its event loop, but never a
         # connection. Block connections rather than socket construction.

@@ -160,9 +160,9 @@
       "fixture": "fixtures/empty.pdf",
       "sha256": "83449d906d68c69aa076143a010f17efdf337cc496868c8d571dc3c81c7f1388",
       "expected_error": {
-        "code": "pdf",
-        "english": "This PDF is empty, invalid, damaged or unreadable. Re-export a text PDF and retry.",
-        "arabic": "ملف PDF فارغ أو غير صالح أو تالف أو غير قابل للقراءة. أعد تصديره كنص PDF وحاول مجدداً."
+        "code": "unreadable",
+        "english": "No readable text could be extracted from this PDF. For scanned or image-only pages, run OCR on your device, or export a text-based PDF from the original document, then select it again. OCR is not provided here. Your entered criteria stay here.",
+        "arabic": "تعذر استخراج نص مقروء من ملف PDF. للصفحات الممسوحة ضوئياً أو المصورة فقط، استخدم التعرف الضوئي على الحروف (OCR) على جهازك، أو صدّر ملف PDF نصياً من المستند الأصلي، ثم اختره مجدداً. لا تتوفر خدمة OCR هنا. تبقى معاييرك المُدخلة هنا."
       }
     },
     {
@@ -171,9 +171,9 @@
       "fixture": "fixtures/corrupted.pdf",
       "sha256": "f7a20a82cda3d9896a46493604e1809c3cef4225d68836c663b4e818042c9bc5",
       "expected_error": {
-        "code": "pdf",
-        "english": "This PDF is empty, invalid, damaged or unreadable. Re-export a text PDF and retry.",
-        "arabic": "ملف PDF فارغ أو غير صالح أو تالف أو غير قابل للقراءة. أعد تصديره كنص PDF وحاول مجدداً."
+        "code": "corrupt",
+        "english": "This PDF is damaged or incomplete. Open the original document, export a new PDF, then select it again. Your entered criteria stay here.",
+        "arabic": "ملف PDF تالف أو غير مكتمل. افتح المستند الأصلي وصدّر ملف PDF جديداً، ثم اختره مجدداً. تبقى معاييرك المُدخلة هنا."
       }
     }
   ]

@@ -90,9 +90,10 @@ class EvidenceTests(unittest.TestCase):
                         analyze_assignment(data, CRITERIA[:1])
             self.assertEqual(provider.call_count, 1)
         with patch("socket.socket", side_effect=AssertionError("network forbidden")), \
-             patch("backend.ai_analyzer.parse_pdf", side_effect=AssertionError("parser forbidden")), \
+             patch("backend.ai_analyzer.parse_pdf", wraps=parse_pdf) as parser, \
              patch("backend.ai_analyzer.generate_review", side_effect=AssertionError("provider forbidden")):
-            self.assertEqual(analyze_assignment(b"%PDF-mock", CRITERIA)[0]["evidence_status"], "mock_only")
+            self.assertEqual(analyze_assignment(data, CRITERIA)[0]["evidence_status"], "mock_only")
+            parser.assert_called_once_with(data)
 
     def test_input_budget_exact_boundary_and_no_criteria_omitted(self):
         data = pdf("A process uses evidence.")

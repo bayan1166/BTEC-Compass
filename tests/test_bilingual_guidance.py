@@ -78,7 +78,7 @@ class BilingualGuidanceTests(unittest.TestCase):
                     with real_analysis(data, criterion, consent=True, guidance_language=invalid):
                         analyze_assignment(data, criterion)
             self.assertEqual(api.call_count, 2)
-            self.assertEqual(analyze_assignment(b"%PDF-mock", criterion)[0]["evidence_status"], "mock_only")
+            self.assertEqual(analyze_assignment(data, criterion)[0]["evidence_status"], "mock_only")
 
     def test_quotations_resolve_to_exact_source_without_translation_or_source_mutation(self):
         source = "First line.\n\nA  process uses\nevidence. Café"
