@@ -44,7 +44,7 @@ def validate_results(results: list[CriterionResult]) -> None:
         if not isinstance(result, dict) or set(result) != RESULT_FIELDS:
             raise ValueError("Result fields do not match contract v1.")
         criteria.append({key: result[key] for key in Criterion.__annotations__})
-        if result["evidence_status"] not in STATUSES:
+        if not isinstance(result["evidence_status"], str) or result["evidence_status"] not in STATUSES:
             raise ValueError("Unknown evidence status.")
         for key in ("evidence_excerpts", "missing_requirements", "improvement_suggestions"):
             if not isinstance(result[key], list) or any(not isinstance(v, str) for v in result[key]):

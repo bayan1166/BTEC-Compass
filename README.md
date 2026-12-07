@@ -523,3 +523,34 @@ minimal bilingual consent and presentation; `tests/` verifies synthetic behavior
 The historical Gemini checks above did not configure authentication. The secure
 workflow adds development database records through the existing Drizzle schema
 flow; no production migration, publishing or manual merge is part of that work.
+### Offline mock contract tests
+
+Run the backend and shared-schema contract suite from the repository root with
+Python's standard-library test runner after installing the application
+dependencies (the current backend imports its PDF and transport modules).
+These tests exercise only the offline mock path: no AI service or extra test
+runner is needed.
+
+```sh
+python -m unittest discover -s tests -p 'test_review_contract.py' -v
+```
+
+Run all tests, including Streamlit UI checks, after installing the application
+dependencies:
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+`tests/test_cases.json` provides positive, negative, Arabic and multi-criterion
+cases plus a manual checklist. Its `pdf_bytes` strings should be UTF-8 encoded
+before calling the analyzer. Assert:
+
+- `ValueError` for invalid inputs as specified.
+- Exact field names/types using `validate_results`.
+- Input ID/order preservation and no mutation of inputs or shared fixtures.
+- Every mock result has `mock_only`, empty excerpts and empty pages.
+- JSON round trips retain Arabic strings.
+
+These focused checks do not exercise the consented real-review path or replace
+the broader application tests documented above.
