@@ -523,6 +523,7 @@ minimal bilingual consent and presentation; `tests/` verifies synthetic behavior
 The historical Gemini checks above did not configure authentication. The secure
 workflow adds development database records through the existing Drizzle schema
 flow; no production migration, publishing or manual merge is part of that work.
+
 ### Offline mock contract tests
 
 Run the backend and shared-schema contract suite from the repository root with
@@ -554,3 +555,14 @@ before calling the analyzer. Assert:
 
 These focused checks do not exercise the consented real-review path or replace
 the broader application tests documented above.
+
+## Upload memory regression checks
+
+For sustained upload memory checks, run `python tests/check_upload_memory.py`
+on Linux. It cycles near-limit PDFs through replacement, removal and confirmed
+reset in two isolated application sessions, checks live Python allocations and
+current process RSS, and blocks filesystem writes during churn. Normal unittest
+discovery includes this check and an intentional-leak negative control. See
+[`docs/upload-memory-regression.md`](docs/upload-memory-regression.md) for fixed
+tolerances, longer-soak commands and the distinction from browser transport and
+evidence-map rendering performance.
