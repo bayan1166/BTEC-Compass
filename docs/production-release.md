@@ -2,11 +2,18 @@
 
 ## Status and boundary
 
-Release preparation only: no publish, production writes, credential changes,
-development account changes, database migration commands or schema changes were
-performed. The deployment service reports **not published**; there is no verified
-production hostname or production OAuth callback to quote yet. The current
-`DATABASE_URL` is the managed **development** database.
+The first owner-initiated publish assigned
+`https://btec-compass-foundation.replit.app`, but its package-install stage failed;
+there is no successful production build yet. The failed build logs confirm that
+Publish copied development data to production before installation failed.
+Read-only inspection found the existing profiles, link, reviews, submission and
+feedback in production. Do not overwrite these records when retrying.
+
+The package-install repair changes only hosting installation configuration:
+automatic hosting pip is disabled, the root pre-build installs the registered
+API dependency closure with frozen pnpm, and the existing Streamlit artifact
+continues to install Python using `uv sync --frozen`. No dependency versions,
+application code, credentials or database schema were changed.
 
 Do not reuse a task preview URL for production. Do not assume development
 profiles, roles, links, reviews or feedback automatically become production data.
@@ -20,6 +27,7 @@ Its manifest is `artifacts/btec-compass/.replit-artifact/artifact.toml`.
 | Setting | Value |
 |---|---|
 | Production build, repository root | `uv sync --frozen` |
+| Root pre-build, repository root | `pnpm --filter @workspace/api-server... install --frozen-lockfile` |
 | Production start, repository root | `python artifacts/btec-compass/run.py` |
 | Development start, artifact directory | `python run.py` |
 | Listen address | `0.0.0.0` |
@@ -67,15 +75,14 @@ Development's current authorized callback must remain:
 https://ed39596e-74b1-4476-bffa-84e0211ab6aa-00-2atbb1kt73edz.pike.replit.dev/oauth2callback
 ```
 
-Production must use the **actual HTTPS address shown by Publishing**, followed by
-`/oauth2callback` with no trailing slash, query string, port or wildcard.
-For example, the *rule*, not a real address, is:
+The assigned production callback is now:
 
 ```text
-PRODUCTION_ORIGIN + /oauth2callback
+https://btec-compass-foundation.replit.app/oauth2callback
 ```
 
-Do not literally register the placeholder above. No production URL exists yet.
+The inspected shared environment still contains the development callback; verify
+the production-only publishing override before inviting users.
 Google Cloud → Google Auth Platform → Clients → the approved **Web application**
 client → **Authorized redirect URIs** → add that exact production callback.
 Retain the working development callback. Save Google Cloud changes.
@@ -163,3 +170,31 @@ Sources consulted:
 [production schema review](https://docs.replit.com/features/data-and-storage/publish-database-changes),
 [working with data](https://docs.replit.com/features/data-and-storage/work-with-your-data),
 [secrets](https://docs.replit.com/core-concepts/project-editor/app-setup/secrets).
+
+## Package-install repair verification
+
+The failed publish ran automatic `pip install -r requirements.txt` before the
+artifact uv command and hit Nix's `externally-managed-environment` protection.
+No package version conflict was reported. Do not use `--break-system-packages`.
+The schema-validated fix is `.replit` → `packager.features.enabledForHosting=false`,
+with the explicit frozen pnpm pre-build above. `requirements.txt` remains intact.
+
+A clean all-workspace Node install additionally hit HTTP 403 from the package
+firewall for dev-only `vite@7.3.7`. The production-filtered dependency closure
+installed successfully (137 packages, three workspace projects), without
+fetching that unused frontend package or weakening the firewall.
+
+Verification after the repair:
+
+- Fresh uncached, hash-checked install of all 56 locked Python runtime packages.
+- All 35 application modules imported with that fresh target and without the
+  development site-packages on the import path.
+- English and Arabic in-memory PDF rendering passed with bundled fonts.
+- Fresh project wheel build passed with build isolation and no cached backend.
+- Filtered clean pnpm install, registered API build, and store-prune step passed.
+- Existing development `uv sync --frozen` passed without dependency changes.
+- All **213 tests passed in 95.103 seconds**, none removed or skipped.
+
+These are clean-directory checks on the configured Python 3.13.11/Nix workspace,
+not a claim that Replit's remote publishing image has already passed. A new
+owner-initiated Republish must confirm the remote build and production startup.

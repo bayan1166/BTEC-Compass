@@ -7,3 +7,4 @@
 - [Upload resource tests](upload-resource-testing.md) — Allow Streamlit's one-rerun removal lifecycle; AppTest memory checks do not establish browser transport cleanup.
 - [PDF readiness policy](pdf-readiness-policy.md) — Readability is not evidence assessment; strict rejection avoids silently recovering incomplete source content.
 - [Production account boundary](production-account-boundary.md) — Confirm production identities and owner approval; never assume development roles or links transferred.
+- [Publishing install order](publishing-install-order.md) — Hosting pip precedes artifact builds; install locked serving dependencies, not editor-only frontend tooling.

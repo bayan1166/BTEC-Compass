@@ -4,9 +4,17 @@ modules = ["nodejs-24", "python-base-3.13", "postgresql-16"]
 router = "application"
 deploymentTarget = "autoscale"
 
+[deployment.build]
+args = ["pnpm", "--filter", "@workspace/api-server...", "install", "--frozen-lockfile"]
+env = { "CI" = "true" }
+
 [deployment.postBuild]
 args = ["pnpm", "store", "prune"]
 env = { "CI" = "true" }
+
+[packager.features]
+# Artifact builds install locked dependencies; do not pip-install into Nix Python.
+enabledForHosting = false
 
 [workflows]
 
