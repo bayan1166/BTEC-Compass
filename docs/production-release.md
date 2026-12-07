@@ -9,11 +9,15 @@ Publish copied development data to production before installation failed.
 Read-only inspection found the existing profiles, link, reviews, submission and
 feedback in production. Do not overwrite these records when retrying.
 
-The package-install repair changes only hosting installation configuration:
-automatic hosting pip is disabled, the root pre-build installs the registered
-API dependency closure with frozen pnpm, and the existing Streamlit artifact
-continues to install Python using `uv sync --frozen`. No dependency versions,
-application code, credentials or database schema were changed.
+The latest failed remote attempt still ran pip despite the hosting-only
+automatic-install flag. That flag alone was not effective for this installer.
+The optional pip list has now moved, unchanged, from root `requirements.txt` to
+`requirements/portable.txt` to remove the conflicting legacy installer input.
+The root pre-build still installs the registered API dependency closure with
+frozen pnpm. Python build and run now explicitly select the same project-local
+uv environment. No dependency versions, application code, credentials or database
+schema were changed. A new remote attempt must confirm automatic pip is no
+longer invoked.
 
 Do not reuse a task preview URL for production. Do not assume development
 profiles, roles, links, reviews or feedback automatically become production data.
@@ -28,7 +32,8 @@ Its manifest is `artifacts/btec-compass/.replit-artifact/artifact.toml`.
 |---|---|
 | Production build, repository root | `uv sync --frozen` |
 | Root pre-build, repository root | `pnpm --filter @workspace/api-server... install --frozen-lockfile` |
-| Production start, repository root | `python artifacts/btec-compass/run.py` |
+| Production start, repository root | `uv run --frozen --no-sync python artifacts/btec-compass/run.py` |
+| Production build and run environment | `UV_PROJECT_ENVIRONMENT=.pythonlibs`, scoped to both production commands |
 | Development start, artifact directory | `python run.py` |
 | Listen address | `0.0.0.0` |
 | Port | Runtime `PORT`; current artifact port `19395` |
@@ -39,6 +44,8 @@ Its manifest is `artifacts/btec-compass/.replit-artifact/artifact.toml`.
 The launcher changes to the repository root, generates ignored 0600 OIDC settings
 from the environment, and runs Streamlit. No tables or accounts are created by
 startup. The generated authentication file is excluded from deployment uploads.
+The development `.pythonlibs` directory is also excluded from source uploads:
+production uv creates its own writable environment during the build.
 The command supports a runtime-assigned port; do not hardcode a public port or
 change the existing root callback routing.
 
@@ -176,15 +183,24 @@ Sources consulted:
 The failed publish ran automatic `pip install -r requirements.txt` before the
 artifact uv command and hit Nix's `externally-managed-environment` protection.
 No package version conflict was reported. Do not use `--break-system-packages`.
-The schema-validated fix is `.replit` → `packager.features.enabledForHosting=false`,
-with the explicit frozen pnpm pre-build above. `requirements.txt` remains intact.
+The subsequent remote attempt used the previous fix commit but still invoked
+pip before either custom build. The hosting flag therefore did not stop this
+legacy path. The optional pip dependency list is preserved byte-for-byte at
+`requirements/portable.txt`; the root file is intentionally absent. The runtime
+dependencies remain authoritative in unchanged `pyproject.toml` and `uv.lock`.
+The existing Nix `sitecustomize` imports pip internals when pip is invoked; it
+does not do so for the uv-managed Python launcher. No Nix files were edited.
+Before this repair, no project-configured `PIP_TARGET`, `PIP_PREFIX`, `PIP_USER`,
+`PIP_CONFIG_FILE`, `PYTHONHOME`, `PYTHONPATH`, `VIRTUAL_ENV` or uv environment
+override was found.
+No `replit.nix` or legacy project pip hook was found.
 
 A clean all-workspace Node install additionally hit HTTP 403 from the package
 firewall for dev-only `vite@7.3.7`. The production-filtered dependency closure
 installed successfully (137 packages, three workspace projects), without
 fetching that unused frontend package or weakening the firewall.
 
-Verification after the repair:
+Earlier clean package checks, still valid for the unchanged dependency versions:
 
 - Fresh uncached, hash-checked install of all 56 locked Python runtime packages.
 - All 35 application modules imported with that fresh target and without the
@@ -194,6 +210,25 @@ Verification after the repair:
 - Filtered clean pnpm install, registered API build, and store-prune step passed.
 - Existing development `uv sync --frozen` passed without dependency changes.
 - All **213 tests passed in 95.103 seconds**, none removed or skipped.
+
+Follow-up verification of the explicit uv environment and production command:
+
+- A new clean application directory had no Python environment before the build.
+- The configured production build, with `--no-cache` added for verification,
+  created `.pythonlibs` and installed **57 packages**, including the project.
+- The launched interpreter's prefix matched that clean directory's `.pythonlibs`;
+  all six checked dependency modules came from that environment.
+- All **35 application modules** imported; English and Arabic PDFs rendered.
+- The exact configured production command started on a temporary runtime port,
+  returned **200 / `ok`** at `/_stcore/health`, and served Streamlit HTML at `/`.
+- Native authentication preparation produced a **0600** generated configuration;
+  the temporary server was stopped and its generated secret file removed.
+- All existing **213 tests passed in 96.170 seconds**, none skipped, using that
+  fresh uv-managed environment.
+- The existing development workflow restarted successfully and its health
+  endpoint returned **200 / `ok`**.
+- Read-only before/after fingerprints of profiles, relationships, saved reviews,
+  submissions and feedback matched in both databases.
 
 These are clean-directory checks on the configured Python 3.13.11/Nix workspace,
 not a claim that Replit's remote publishing image has already passed. A new

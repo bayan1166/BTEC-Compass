@@ -4,15 +4,21 @@ description: Automatic hosting installs run before artifact builds in the mixed 
 ---
 
 Keep production dependency installation explicit and locked. Do not assume an
-artifact's uv build prevents an earlier automatic hosting pip install. Do not
-install editor-only frontend tooling as part of the production service graph.
+artifact's uv build or the hosting automatic-install flag prevents an earlier
+root `requirements.txt` pip installer. Keep an optional portable pip list outside
+the root when uv is the authoritative manager. Build and run must select the
+same writable, project-local environment, without shipping a development
+environment in the source upload.
 
-**Why:** The hosting installer attempted pip against immutable Nix Python before
-uv could run. A full Node workspace install also fetched unused frontend tooling
-that the package firewall rejected; the actual serving dependency closure did not
-need that tooling. Bypassing Nix or the package firewall is not an acceptable fix.
+**Why:** Actual publishing logs confirmed that a build containing the disabled
+hosting-install flag still invoked pip against immutable Nix Python before uv.
+A warm development sync did not reveal it. A full Node workspace install also
+fetched unused frontend tooling that the package firewall rejected; the serving
+dependency closure did not need it. Bypassing Nix or the firewall is not a fix.
 
-**How to apply:** Preserve the hosting-only automatic-install setting and the
-frozen production service filter when editing publishing configuration. Verify
-fresh installs, not only warm environment synchronization. If publishing gains a
-new Node service, extend the install filter to its required dependency closure.
+**How to apply:** Preserve the explicit uv environment and frozen production
+service filter. Reintroducing a root pip manifest requires checking the early
+automatic installer again. Verify fresh installs and the actual production
+launcher, not only warm synchronization. Only a new owner-initiated remote build
+can establish that the automatic hosting stage was fixed. If publishing gains a
+new Node service, extend the install filter to its dependency closure.

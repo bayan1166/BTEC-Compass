@@ -7,3 +7,5 @@
 .streamlit/oidc.generated.tmp
 .streamlit/secrets.toml
 /generated-artifacts/
+# Never upload a development Python environment; uv creates it during the build.
+/.pythonlibs/

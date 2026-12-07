@@ -43,10 +43,14 @@ python artifacts/btec-compass/run.py
 On Replit use **artifacts/btec-compass: web** and open **BTEC Compass** in
 Preview. `artifacts/btec-compass/run.py` launches the root app. The generated
 React and API scaffolding is unused by this product. Do not replace Streamlit.
-`requirements.txt` is the portable dependency list; `pyproject.toml` and
+`requirements/portable.txt` is the portable dependency list; `pyproject.toml` and
 `uv.lock` describe the same direct dependencies for the workspace.
-For a non-Replit environment without uv, install `requirements.txt` with Python's
-package installer instead. In this workspace, retain uv and the frozen lockfile.
+For a non-Replit environment without uv, install `requirements/portable.txt` with
+Python's package installer instead. Keep this optional list outside the root:
+root `requirements.txt` triggers an earlier legacy hosting pip installer.
+In this workspace, retain uv and the frozen lockfile. Production build and run
+both select the project-local `.pythonlibs` environment; the production launcher
+uses `uv run --frozen --no-sync python artifacts/btec-compass/run.py`.
 
 ## Gemini configuration
 

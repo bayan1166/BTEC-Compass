@@ -15,8 +15,8 @@ localPort = 19395
 run = "python run.py"
 
 [services.production]
-build = ["uv", "sync", "--frozen"]
-run = ["python", "artifacts/btec-compass/run.py"]
+build = { args = ["uv", "sync", "--frozen"], env = { UV_PROJECT_ENVIRONMENT = ".pythonlibs" } }
+run = { args = ["uv", "run", "--frozen", "--no-sync", "python", "artifacts/btec-compass/run.py"], env = { UV_PROJECT_ENVIRONMENT = ".pythonlibs" } }
 
 [services.production.health.startup]
 path = "/_stcore/health"
