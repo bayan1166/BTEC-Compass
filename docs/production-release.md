@@ -16,8 +16,10 @@ The optional pip list has now moved, unchanged, from root `requirements.txt` to
 The root pre-build still installs the registered API dependency closure with
 frozen pnpm. Python build and run now explicitly select the same project-local
 uv environment. No dependency versions, application code, credentials or database
-schema were changed. A new remote attempt must confirm automatic pip is no
-longer invoked.
+schema were changed. The next remote attempt confirmed automatic installation
+now uses uv and both builds complete, but failed the startup health check.
+Failed-revision runtime log queries returned no entries, so the exact startup
+error remains unconfirmed.
 
 Do not reuse a task preview URL for production. Do not assume development
 profiles, roles, links, reviews or feedback automatically become production data.
@@ -44,8 +46,11 @@ Its manifest is `artifacts/btec-compass/.replit-artifact/artifact.toml`.
 The launcher changes to the repository root, generates ignored 0600 OIDC settings
 from the environment, and runs Streamlit. No tables or accounts are created by
 startup. The generated authentication file is excluded from deployment uploads.
-The development `.pythonlibs` directory is also excluded from source uploads:
-production uv creates its own writable environment during the build.
+The `.pythonlibs` environment must remain eligible for inclusion in the published
+image: the production launcher uses `--no-sync` and requires its installed
+dependencies. The blanket `.replitignore` exclusion was removed with owner
+approval. Secret-file and generated-output exclusions remain unchanged. This
+corrects a packaging risk; remote startup must still be confirmed by Republish.
 The command supports a runtime-assigned port; do not hardcode a public port or
 change the existing root callback routing.
 
@@ -233,3 +238,16 @@ Follow-up verification of the explicit uv environment and production command:
 These are clean-directory checks on the configured Python 3.13.11/Nix workspace,
 not a claim that Replit's remote publishing image has already passed. A new
 owner-initiated Republish must confirm the remote build and production startup.
+
+### Runtime packaging follow-up
+
+The owner approved removing only the `.pythonlibs` exclusion and its adjacent
+comment from `.replitignore`. All secret-file exclusions remain intact.
+The frozen uv check verified 57 installed packages, all 35 application modules
+imported from the project environment, and the unchanged exact production
+launcher returned **200 / `ok`** at its health endpoint and served Streamlit HTML.
+The temporary probe was stopped and the existing development workflow restarted
+successfully. Application code, dependency versions, authentication settings,
+database configuration and the 213-test suite were unchanged. The full suite was
+not rerun for this ignore-file-only correction; its last run is recorded above.
+The remote startup failure remains unconfirmed until the owner republishes.
