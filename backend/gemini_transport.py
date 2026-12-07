@@ -12,6 +12,8 @@ import httpx
 from backend.config import ReviewConfig
 from backend.errors import ReviewError, failure
 from backend.analysis_runtime import stage
+from backend.safe_diagnostics import provider_failure
+from backend.workflow_db import WorkflowError
 
 API_BASE_URL = "https://generativelanguage.googleapis.com"
 API_VERSION = "v1beta"
@@ -112,10 +114,11 @@ def generate_review(contents: str, config: ReviewConfig) -> object:
             raise failure("response") from None
         stage("decoded", seconds=perf_counter() - started)
         return result
-    except ReviewError:
+    except (ReviewError, WorkflowError):
         raise
     except Exception as exc:
         # Never stringify/log provider exceptions: they may contain source data.
+        provider_failure(exc)
         code = getattr(exc, "code", None)
         if code in (401, 403):
             safe = "credentials"
@@ -239,7 +242,7 @@ async def _generate(contents, config, key):
                                     tokens[label] = value
                             stage("provider", seconds=perf_counter() - started, attempt=attempt, **tokens)
                             return response
-                        except ReviewError:
+                        except (ReviewError, WorkflowError):
                             raise
                         except Exception as exc:
                             code = getattr(exc, "code", None)

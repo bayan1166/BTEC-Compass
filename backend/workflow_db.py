@@ -7,6 +7,7 @@ import os
 from psycopg import Error
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
+from backend.safe_diagnostics import database_failure
 
 
 class WorkflowError(Exception):
@@ -17,6 +18,7 @@ class WorkflowError(Exception):
 def pool():
     url = os.environ.get("DATABASE_URL")
     if not url:
+        database_failure(configured=False)
         raise WorkflowError("unavailable")
     result = ConnectionPool(url, min_size=0, max_size=5, timeout=5,
                             kwargs={"row_factory": dict_row, "connect_timeout": 5},
@@ -31,5 +33,6 @@ def transaction():
         with pool().connection() as conn, conn.transaction():
             conn.execute("SET LOCAL statement_timeout = '5s'")
             yield conn
-    except (Error, PoolTimeout):
+    except (Error, PoolTimeout) as exc:
+        database_failure(exc, configured=bool(os.environ.get("DATABASE_URL")))
         raise WorkflowError("unavailable") from None

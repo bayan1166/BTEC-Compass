@@ -31,3 +31,18 @@ never processed a generation. Blind replay can duplicate processing and usage.
 **How to apply:** Bound the complete transport and recovery waits together,
 respect provider cooldowns for automatic and manual retries, and retain a
 session-local in-flight guard independently of consent/widget callbacks.
+
+## Error provenance
+
+Do not treat a generic AI service message as proof that Google was contacted.
+Live authorization checks can fail before transmission or during a retry.
+Preserve those failures as authorization/database errors, not provider errors.
+
+**Why:** A synthetic pre-provider database failure reproduced the production's
+generic AI service message, while the authenticated production workspace was
+also unable to load private records. Guessing a model or credential fix would
+have targeted the wrong layer.
+
+**How to apply:** Establish the authenticated environment and database access
+first. Use allow-listed diagnostic codes, never raw exceptions or payloads,
+to distinguish local guard failures from actual provider responses.
