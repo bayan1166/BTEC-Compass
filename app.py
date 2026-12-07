@@ -79,7 +79,7 @@ with st.sidebar:
         text("Navigation", "التنقل"),
         pages, format_func=labels.__getitem__, key="compass_navigation",
     )
-    st.info(text("Offline mock or consented Gemini review", "تجربة دون اتصال أو مراجعة Gemini بموافقة"))
+    st.caption(text("Offline mock or consented AI review", "تجربة دون اتصال أو مراجعة بالذكاء الاصطناعي بموافقة"))
     st.caption(text(
         "Private by default. Sharing and returning feedback require explicit actions.",
         "الخصوصية افتراضياً. تتطلب المشاركة وإعادة الملاحظات إجراءً صريحاً.",

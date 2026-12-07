@@ -89,7 +89,7 @@ def render():
     st.caption(text("Saved · ", "حُفظت · ") + row["created_at"].isoformat() + " UTC")
     st.caption(text("Mode: ", "الوضع: ") + (
         text("Offline mock · not assessed", "تجريبي دون اتصال · لم يُقيَّم")
-        if row["mode"] == "mock" else text("Gemini · guidance, not a grade", "Gemini · إرشادات وليست درجة")))
+        if row["mode"] == "mock" else text("AI review · guidance, not a grade", "مراجعة بالذكاء الاصطناعي · إرشادات وليست درجة")))
     render_results(row["payload"], f"history_{selected}", row["guidance_language"],
                    export_data=lambda: reviews.export(access, selected))
     from frontend.pdf_download import render_saved_pdf

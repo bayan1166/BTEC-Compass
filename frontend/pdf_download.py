@@ -21,10 +21,10 @@ def _options(key, *, saved):
     if not st.session_state.get(key + "_open"):
         return None
     st.caption(text(
-        "Generated locally in memory; no Gemini request. The PDF contains all criteria, regardless of "
+        "Generated locally in memory; no external request. The PDF contains all criteria, regardless of "
         "search/paging. Check quotations and personal information before sharing. "
         "Limits: 250 pages and 3 MB of report text; use JSON for larger reports.",
-        "يُولّد محلياً في الذاكرة دون طلب Gemini. يشمل PDF كل المعايير بغض النظر عن البحث أو الصفحة. "
+        "يُولّد محلياً في الذاكرة دون طلب خارجي. يشمل PDF كل المعايير بغض النظر عن البحث أو الصفحة. "
         "تحقق من الاقتباسات والمعلومات الشخصية قبل المشاركة. "
         "الحدود: 250 صفحة و3 ميغابايت لنص التقرير؛ استخدم JSON للتقارير الأكبر.",
     ))

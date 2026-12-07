@@ -3,18 +3,40 @@
 **Know your progress before you submit.** Developed by **Team Zenith**.
 
 Python/Streamlit evidence-review support in English and Arabic. Choose an
-**offline mock** or deliberately consent to a **real Gemini evidence review**.
+**offline mock** or deliberately consent to an **AI evidence review**.
 Neither workflow awards grades, supplies official BTEC criteria, writes assignment
 answers, or replaces a teacher's assessment. Google sign-in protects student
 history and explicitly shared teacher submissions. See
 [secure workflow setup and permission matrix](docs/security-workflow.md).
+
+## Hackathon release
+
+**Challenge #1:** understand assessment criteria and review your own evidence
+before submission, while retaining student ownership and teacher judgement.
+
+The release includes protected Student/Teacher dashboards, a bilingual command-words
+guide (not an official criteria library), complete local PDF text preview before
+consent, AI evidence maps, English/Arabic PDF and JSON downloads, private saved
+reviews, comparable-revision progress tracking, explicit authorized sharing, and
+private teacher drafts with a separate return-feedback action.
+
+The UI uses the existing navy/teal light palette with native light charts/tables,
+English and Arabic RTL. Guidance asks students to examine their own evidence;
+it must not supply assignment answers or invent assessment requirements.
+
+- [Production publishing, OAuth, database and demo-account checklist](docs/production-release.md)
+- [Latest release verification and team-reported acceptance results](docs/release-readiness.md)
+- [Trusted production teacher/link authorization procedure](docs/production-operator.md)
+
+These release documents are the current status; test counts in older milestone
+sections below describe those earlier checks. **Nothing has been published automatically.**
 
 ## Run
 
 Requires Python 3.13 for the workspace's locked environment.
 
 ```sh
-python -m pip install -r requirements.txt
+uv sync --frozen
 python artifacts/btec-compass/run.py
 ```
 
@@ -23,6 +45,8 @@ Preview. `artifacts/btec-compass/run.py` launches the root app. The generated
 React and API scaffolding is unused by this product. Do not replace Streamlit.
 `requirements.txt` is the portable dependency list; `pyproject.toml` and
 `uv.lock` describe the same direct dependencies for the workspace.
+For a non-Replit environment without uv, install `requirements.txt` with Python's
+package installer instead. In this workspace, retain uv and the frozen lockfile.
 
 ## Gemini configuration
 

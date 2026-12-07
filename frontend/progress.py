@@ -90,7 +90,7 @@ def render():
     # Distinguish separate snapshots even when titles AND timestamps coincide.
     labels = {
         value: f'{index} · {o["title"]} · {utc(o["created_at"])} · '
-        + ("mock" if o["mode"] == "mock" else "Gemini")
+        + (text("mock", "تجريبي") if o["mode"] == "mock" else text("AI review", "مراجعة بالذكاء الاصطناعي"))
         for index, (value, o) in enumerate(options.items(), 1)
     }
     left, right = st.columns(2)
@@ -127,7 +127,7 @@ def render():
     st.dataframe(rows, hide_index=True, use_container_width=True)
     st.bar_chart({text("Before", "قبل"): {state_label(s): int(before["counts"].get(s, 0)) for s in STATES},
                   text("After", "بعد"): {state_label(s): int(after["counts"].get(s, 0)) for s in STATES}},
-                 stack=False, horizontal=True, height=240, color=["#94A3B8", "#0D9488"])
+                 stack=False, horizontal=True, height=240, color=["#64748B", "#0D9488"])
     st.caption(text("Counts of criteria per state, zero baseline. AI guidance may be wrong; a teacher must verify. "
                     "Changes are not grades or predictions.",
                     "أعداد المعايير لكل حالة بدءاً من الصفر. قد تخطئ إرشادات الذكاء الاصطناعي؛ يجب أن يتحقق المعلم. "

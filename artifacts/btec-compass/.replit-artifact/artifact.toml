@@ -1,7 +1,7 @@
 kind = "web"
 previewPath = "/"
 title = "BTEC Compass"
-description = "Team Zenith’s Python and Streamlit assignment-review foundation with bilingual views and mock-only results."
+description = "Team Zenith’s bilingual assignment evidence review with consented AI guidance and private Student–Teacher workflows."
 version = "1.0.0"
 id = "artifacts/btec-compass"
 router = "path"
@@ -17,6 +17,9 @@ run = "python run.py"
 [services.production]
 build = ["uv", "sync", "--frozen"]
 run = ["python", "artifacts/btec-compass/run.py"]
+
+[services.production.health.startup]
+path = "/_stcore/health"
 
 [services.env]
 PORT = "19395"

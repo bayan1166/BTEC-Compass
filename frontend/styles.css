@@ -171,6 +171,11 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--cmp-teal) !imp
 [role="option"] *, [data-baseweb="menu"] * { color: var(--cmp-ink) !important; }
 [role="option"]:hover, [role="option"][aria-selected="true"], [role="option"][data-focused="true"] { background-color: var(--cmp-teal-soft) !important; }
 [data-testid="InputInstructions"] { color: var(--cmp-muted) !important; }
+[data-testid="stCheckbox"] [data-testid="stWidgetLabel"] p,
+[data-testid="stCheckbox"] label { color: var(--cmp-ink) !important; }
+[data-testid="stSelectbox"] [data-placeholder="true"] {
+    color: var(--cmp-muted) !important; opacity: 1 !important;
+}
 
 /* File upload zone */
 [data-testid="stFileUploaderDropzone"] {

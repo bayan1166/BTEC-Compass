@@ -18,11 +18,11 @@ def render_pdf_preview(pdf_bytes: bytes | None, context: tuple, *, available: bo
         clear_pdf_preview()
     st.subheader(text("Optional / Preview extracted text", "اختياري / معاينة النص المستخرج"))
     st.caption(text(
-        "Extract locally before deciding whether to consent to Gemini. Nothing is sent to Gemini "
+        "Extract locally before deciding whether to consent to AI review. Nothing leaves this session "
         "or saved to disk. All extracted text and original page numbers are shown, including blank "
         "pages. Check for personal information and Arabic/font reading-order errors. "
         "The same PDF size, page and extraction limits apply; unsupported PDFs are not partially previewed.",
-        "استخرج النص محلياً قبل اتخاذ قرار الموافقة على Gemini. لا يُرسل شيء إلى Gemini "
+        "استخرج النص محلياً قبل اتخاذ قرار الموافقة على مراجعة الذكاء الاصطناعي. لا يغادر شيء هذه الجلسة "
         "ولا يُحفظ على القرص. يُعرض النص المستخرج كاملاً بأرقام الصفحات الأصلية، بما فيها الصفحات الفارغة. "
         "تحقق من المعلومات الشخصية وأخطاء ترتيب قراءة العربية والخطوط. "
         "تنطبق حدود حجم PDF والصفحات والاستخراج نفسها؛ لا تُعرض معاينة جزئية لملف غير مدعوم.",
@@ -42,8 +42,8 @@ def render_pdf_preview(pdf_bytes: bytes | None, context: tuple, *, available: bo
     pages = st.session_state.get("pdf_text_preview")
     if pages is not None:
         st.info(text(
-            "Local text preview only — no Gemini request was made. Previewing does not grant consent.",
-            "معاينة محلية للنص فقط — لم يُرسل طلب إلى Gemini. عرض المعاينة لا يمنح الموافقة.",
+            "Local preview — no external request was made. Previewing does not grant consent.",
+            "معاينة محلية — لم يُرسل أي طلب خارجي. عرض المعاينة لا يمنح الموافقة.",
         ))
         for page in pages:
             number = page["page_number"]

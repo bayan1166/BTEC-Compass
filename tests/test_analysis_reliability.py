@@ -282,4 +282,4 @@ class ReliabilityTests(unittest.TestCase):
                 self.assertFalse(app.exception)
                 self.assertIn("review_results", app.session_state)
                 rendered = "\n".join(m.value for m in app.markdown)
-                self.assertIn("Waiting for Gemini" if language == "English" else "بانتظار Gemini", rendered)
+                self.assertIn("Waiting for AI review" if language == "English" else "بانتظار مراجعة الذكاء الاصطناعي", rendered)

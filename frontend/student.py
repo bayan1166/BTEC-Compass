@@ -56,7 +56,7 @@ def render() -> None:
     _step_slot = st.empty()
     mode_labels = {
         "mock": text("Offline mock (no network)", "تجريبي دون اتصال"),
-        "real": text("Real Gemini evidence review", "مراجعة أدلة حقيقية عبر Gemini"),
+        "real": text("AI evidence review", "مراجعة الأدلة بالذكاء الاصطناعي"),
     }
     mode = st.radio(text("Analysis mode", "وضع التحليل"), ["mock", "real"],
                     format_func=mode_labels.__getitem__, key="analysis_mode",
@@ -192,12 +192,11 @@ def render() -> None:
     consent = False
     if is_real:
         st.caption(text(
-            "Within this consent, temporary rejections or connection failures may be retried up to twice "
-            "within one overall deadline. Ambiguous read/write timeouts are not automatically resent. "
-            "If recovery fails, your PDF, criteria and consent stay here for a deliberate retry.",
-            "ضمن هذه الموافقة، قد تُعاد محاولة الطلب عند الرفض المؤقت أو تعذر الاتصال مرتين كحد أقصى "
-            "ضمن مهلة إجمالية واحدة. لا تُعاد تلقائياً طلبات انتهت مهلة قراءتها أو كتابتها ونتيجتها غير معروفة. "
-            "إذا فشلت المعالجة، يبقى PDF والمعايير والموافقة لإعادة المحاولة يدوياً.",
+            "Temporary connection failures or service rejections may trigger up to two automatic retries "
+            "within the same time limit. Uncertain requests are not resent automatically. "
+            "Your inputs stay here if you need to retry.",
+            "قد تُعاد المحاولة تلقائياً مرتين كحد أقصى عند تعذر الاتصال أو الرفض المؤقت ضمن المهلة نفسها. "
+            "لا تُعاد الطلبات ذات النتيجة غير المعروفة تلقائياً. تبقى مدخلاتك هنا إذا احتجت إلى إعادة المحاولة.",
         ))
         render_pdf_preview(
             pdf_bytes, current_input,
@@ -215,7 +214,7 @@ def render() -> None:
         ), key="analysis_consent", on_change=clear_review)
     pdf_ready = uploaded is not None and pdf_error is None
     ready_count = int(pdf_ready) + int(bool(descriptions))
-    st.subheader(text("03 / Review evidence with Gemini", "03 / راجع الأدلة عبر Gemini") if is_real else
+    st.subheader(text("03 / Review evidence with AI", "03 / راجع الأدلة بالذكاء الاصطناعي") if is_real else
                  text("03 / Prepare a mock review", "03 / جهّز مراجعة تجريبية"),
                  icon=":material/science:")
     st.progress(ready_count / 2, text=text(
@@ -235,12 +234,12 @@ def render() -> None:
         and st.session_state.get("review_guidance_language") != guidance_language
     )
     analyze_label = (text("Analyze again for English guidance", "حلّل مجدداً للحصول على إرشادات عربية")
-                     if language_changed else text("Analyze with Gemini", "تحليل عبر Gemini"))
+                     if language_changed else text("Analyze with AI", "تحليل بالذكاء الاصطناعي"))
     wait = ceil(gate.wait_seconds()) if is_real else 0
     if wait:
         st.info(text(
-            f"Gemini requested a cooldown. Wait at least {wait} seconds; your inputs and consent remain.",
-            f"طلب Gemini مهلة انتظار. انتظر {wait} ثانية على الأقل؛ تبقى مدخلاتك وموافقتك.",
+            f"The AI service requested a pause. Wait at least {wait} seconds; your inputs and consent remain.",
+            f"طلبت خدمة الذكاء الاصطناعي الانتظار. انتظر {wait} ثانية على الأقل؛ تبقى مدخلاتك وموافقتك.",
         ))
         st.button(text("Check retry availability", "التحقق من إمكانية إعادة المحاولة"),
                   key="analysis_retry_check")

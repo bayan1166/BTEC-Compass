@@ -379,12 +379,10 @@ def render_results(
         mock_notice()
     else:
         st.warning(text(
-            "AI EVIDENCE REVIEW — Gemini suggestions, not official assessment or grades. "
-            "Quotations were checked against extracted page text, not for substantive correctness. "
-            "A teacher must verify all findings. Original criteria and quotations remain unchanged.",
-            "مراجعة أدلة بالذكاء الاصطناعي — اقتراحات Gemini وليست تقييماً رسمياً أو درجات. "
-            "تم التحقق من مطابقة الاقتباسات لنص الصفحات المستخرج لا من صحة الاستنتاجات. "
-            "يجب على المعلم التحقق من جميع النتائج. تبقى المعايير الأصلية والاقتباسات دون تغيير.",
+            "AI EVIDENCE REVIEW — guidance, not grades. A teacher must verify the findings. "
+            "Quoted text matches the extracted pages; this does not prove the conclusions are correct.",
+            "مراجعة أدلة بالذكاء الاصطناعي — إرشادات وليست درجات. يجب أن يتحقق المعلم من النتائج. "
+            "تطابق الاقتباسات نص الصفحات المستخرج، لكن ذلك لا يثبت صحة الاستنتاجات.",
         ))
         labels = {"en": "English", "ar": "العربية"}
         language_label = labels.get(guidance_language, text("Not recorded", "غير مسجّلة"))
@@ -565,8 +563,6 @@ def render_results(
         icon=":material/download:",
     )
     st.caption(text(
-        "Downloads contain all criteria in the original seven-field payload, regardless of search or page. "
-        "Display translations do not change the JSON.",
-        "يتضمن التنزيل جميع المعايير بالبيانات الأصلية ذات الحقول السبعة بغض النظر عن البحث أو الصفحة. "
-        "ترجمات العرض لا تغيّر JSON.",
+        "Downloads include every criterion, even when filtered. JSON retains the original review data.",
+        "تشمل التنزيلات كل المعايير حتى عند التصفية. يحتفظ JSON ببيانات المراجعة الأصلية.",
     ))

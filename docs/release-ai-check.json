@@ -1,0 +1,49 @@
+{
+  "check": "single-synthetic-release-check",
+  "model": "gemini-4-hydrogen",
+  "thinking": "LOW",
+  "overall_timeout_ms": 120000,
+  "pages": 1,
+  "criteria": 1,
+  "success": true,
+  "validated_rows": 1,
+  "statuses": [
+    "partial"
+  ],
+  "total_seconds": 4.5641,
+  "attempts": 1,
+  "events": [
+    {
+      "stage": "extracted",
+      "seconds": 0.004107628999918234,
+      "cached": false,
+      "pages": 1
+    },
+    {
+      "stage": "prepared",
+      "seconds": 4.5211000724521e-05,
+      "input_bytes": 3664,
+      "criteria": 1
+    },
+    {
+      "stage": "request",
+      "attempt": 1
+    },
+    {
+      "stage": "provider",
+      "seconds": 3.881691194999803,
+      "attempt": 1,
+      "input_tokens": 1018,
+      "output_tokens": 171,
+      "thinking_tokens": 314
+    },
+    {
+      "stage": "decoded",
+      "seconds": 6.60759997117566e-05
+    },
+    {
+      "stage": "validated",
+      "seconds": 0.00012698200043814722
+    }
+  ]
+}

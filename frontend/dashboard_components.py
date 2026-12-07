@@ -29,7 +29,7 @@ def utc(value) -> str:
 
 def mode_label(mode: str) -> str:
     return (text("Offline mock · not assessed", "تجريبي دون اتصال · لم يُقيَّم") if mode == "mock"
-            else text("Gemini · guidance, not a grade", "Gemini · إرشادات وليست درجة"))
+            else text("AI review · guidance, not a grade", "مراجعة بالذكاء الاصطناعي · إرشادات وليست درجة"))
 
 
 def language_label(code) -> str:

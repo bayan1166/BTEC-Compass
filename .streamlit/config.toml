@@ -1,0 +1,8 @@
+# Keep native charts, tables and widgets consistent with the existing light UI.
+# Authentication is generated separately by the launcher; never put secrets here.
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"

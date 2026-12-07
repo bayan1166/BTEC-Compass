@@ -74,11 +74,11 @@ def render() -> None:
         ("01", text("Sign in", "تسجيل الدخول"),
          text("Use Google hosted sign-in from the sidebar.", "استخدم تسجيل الدخول المستضاف من Google عبر الشريط الجانبي.")),
         ("02", text("Prepare", "التحضير"),
-         text("Select your PDF, paste your teacher's criteria and choose mock or consented Gemini review.",
-              "اختر ملف PDF وألصق معايير معلمك واختر التجربة أو مراجعة Gemini بموافقة.")),
+         text("Select your PDF, paste your teacher's criteria and choose mock or consented AI review.",
+              "اختر ملف PDF وألصق معايير معلمك واختر التجربة أو مراجعة بالذكاء الاصطناعي بموافقة.")),
         ("03", text("Save", "الحفظ"),
-         text("Save the review privately, as a separate choice from Gemini consent.",
-              "احفظ المراجعة بخصوصية، كخيار منفصل عن الموافقة على Gemini.")),
+         text("Save the review privately, separately from AI review consent.",
+              "احفظ المراجعة بخصوصية، بشكل منفصل عن الموافقة على مراجعة الذكاء الاصطناعي.")),
         ("04", text("Share", "المشاركة"),
          text("Share selected saved reviews with a linked teacher and read their feedback.",
               "شارك مراجعات محفوظة مختارة مع معلم مرتبط واقرأ ملاحظاته.")),
@@ -93,8 +93,8 @@ def render() -> None:
         _card("school", text("Learner workspace", "مساحة المتعلم"),
               text("Prepare and keep your own evidence reviews privately.",
                    "حضّر مراجعات أدلتك واحتفظ بها بخصوصية."),
-              [text("Saving a review is separate from consenting to Gemini analysis.",
-                    "حفظ المراجعة منفصل عن الموافقة على تحليل Gemini."),
+              [text("Saving and AI review require separate choices.",
+                    "يتطلب الحفظ ومراجعة الذكاء الاصطناعي اختيارين منفصلين."),
                text("Nothing is visible to a teacher until you explicitly share a saved review.",
                     "لا يظهر شيء للمعلم حتى تشارك مراجعة محفوظة صراحةً.")])
     with right:
@@ -137,14 +137,14 @@ def render() -> None:
         "مراجعة الذكاء الاصطناعي المحفوظة ولا تستبدلها، ولا تتغير المراجعة المحفوظة بعد مشاركتها.",
     ), icon=":material/shield:")
 
-    st.warning(
+    st.info(
         text(
-            "**Limitations.** This is review support, not official assessment. Gemini can make mistakes, and "
-            "extracted text and criteria are sent to Gemini only with your consent. Text-only PDFs are supported "
+            "**Limitations.** AI guidance can be wrong. Extracted text and criteria leave the app only "
+            "with your consent. Text-only PDFs are supported "
             "in real mode; scans and graphics are not. No grades are produced, no assignment answers are written, "
             "and no official BTEC criteria are bundled.",
-            "**القيود.** هذه أداة مساعدة للمراجعة وليست تقييماً رسمياً. قد يخطئ Gemini، ولا يُرسل النص "
-            "المستخرج والمعايير إليه إلا بموافقتك. يدعم الوضع الحقيقي PDF النصي فقط لا المسح الضوئي "
+            "**القيود.** قد تخطئ إرشادات الذكاء الاصطناعي. لا يغادر النص "
+            "المستخرج والمعايير التطبيق إلا بموافقتك. يدعم الوضع الحقيقي PDF النصي فقط لا المسح الضوئي "
             "والرسومات. لا تُنتج درجات ولا تُكتب إجابات للواجبات ولا تتضمن معايير BTEC رسمية.",
         ),
         icon=":material/info:",
