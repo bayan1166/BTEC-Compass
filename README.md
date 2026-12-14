@@ -252,3 +252,11 @@ Developed by **Team Zenith** for **BTEC Compass** (*Know your progress before yo
 - **Frontend Track:** Bilingual English/Arabic RTL Streamlit experience, Student & Teacher workspaces, dashboards, progress visualization, command-words guide, and local PDF preview/report UI.
 - **Backend Track:** Modular PDF parser, Replit-managed OpenAI evidence engine, verbatim citation verification, bilingual PDF report renderer, Google OIDC authentication, and PostgreSQL workflow services.
 - **Testing & QA Track:** 231 automated contract, reliability, security, bilingual UI, PDF rendering, and upload-memory regression tests.
+
+- **Meet Team Zenit:**
+  
+    -Bayan Marashdeh
+  
+    -Marah Al-Kilani
+  
+    -Tamerhena Abu-Ghazleh
