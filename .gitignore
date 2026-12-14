@@ -59,7 +59,33 @@ __pycache__/
 *.py[cod]
 .pythonlibs/
 .pytest_cache/
+.venv/
+venv/
+env/
 .streamlit/oidc.generated.toml
 .streamlit/oidc.generated.tmp
 .streamlit/secrets.toml
 /generated-artifacts/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Workspace scratch and pasted prompt assets
+attached_assets/
+
+# Private records, uploaded assignments, database dumps, and logs
+uploads/
+private/
+exports/
+student_records/
+*.uploaded.pdf
+*.sql
+*.dump
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+*.log
+logs/
